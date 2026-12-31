@@ -443,6 +443,7 @@ export const CVFormPanel: React.FC<CVFormPanelProps> = ({
                   company: '',
                   position: '',
                   period: '',
+                  location: '',
                   description: '',
                   achievements: [],
                 })
@@ -459,6 +460,7 @@ export const CVFormPanel: React.FC<CVFormPanelProps> = ({
                     company: '',
                     position: '',
                     period: '',
+                    location: '',
                     description: '',
                     achievements: [],
                   })
@@ -496,20 +498,30 @@ export const CVFormPanel: React.FC<CVFormPanelProps> = ({
                       />
                     </div>
                   </div>
-                  <div>
-                    <label className={labelClass}>Periode Bekerja</label>
-                    <input
-                      {...register(`workExperience.${index}.period`)}
-                      placeholder="Contoh: Jan 2024 – Jun 2024"
-                      className={inputClass}
-                    />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className={labelClass}>Periode Bekerja</label>
+                      <input
+                        {...register(`workExperience.${index}.period`)}
+                        placeholder="Contoh: Jan 2024 – Jun 2024"
+                        className={inputClass}
+                      />
+                    </div>
+                    <div>
+                      <label className={labelClass}>Lokasi Kerja (Opsional)</label>
+                      <input
+                        {...register(`workExperience.${index}.location`)}
+                        placeholder="Contoh: Jakarta Selatan"
+                        className={inputClass}
+                      />
+                    </div>
                   </div>
                   <div>
                     <label className={labelClass}>Deskripsi Tanggung Jawab</label>
                     <textarea
                       rows={3}
                       {...register(`workExperience.${index}.description`)}
-                      placeholder="Jelaskan tanggung jawab utama dan lingkup pekerjaan Anda..."
+                      placeholder="Jelaskan tanggung jawab utama (gunakan **teks** untuk menebalkan angka atau kata kunci)..."
                       className={inputClass}
                     />
                   </div>

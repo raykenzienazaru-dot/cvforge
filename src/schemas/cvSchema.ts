@@ -36,6 +36,7 @@ export const workExperienceItemSchema = z.object({
   company: z.string(),
   position: z.string(),
   period: z.string(),
+  location: z.string().optional(),
   description: z.string(),
   achievements: z.array(z.string()),
 });

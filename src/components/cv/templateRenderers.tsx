@@ -43,6 +43,24 @@ export interface CVBlock {
   continuationNode?: React.ReactNode;
 }
 
+function RichText({ text }: { text: string }) {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return (
+    <>
+      {parts.map((part, idx) => {
+        if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+          return (
+            <strong key={idx} style={{ fontWeight: 700, color: '#0f172a' }}>
+              {part.slice(2, -2)}
+            </strong>
+          );
+        }
+        return <React.Fragment key={idx}>{part}</React.Fragment>;
+      })}
+    </>
+  );
+}
+
 interface PhotoBoxProps {
   photo: string;
   fullName: string;
@@ -224,16 +242,18 @@ export function renderHeaderForTemplate(
 
   if (templateId === 'ats-friendly') {
     const contacts = buildContactEntries(data, 11, '#334155');
+    const centered = !settings.showPhoto;
     return (
       <div
         style={{
           display: 'flex',
-          justifyContent: 'space-between',
+          justifyContent: centered ? 'center' : 'space-between',
           alignItems: 'flex-start',
-          gap: '20px',
-          paddingBottom: '12px',
-          borderBottom: `2px solid ${theme.accent}`,
+          gap: '18px',
+          paddingBottom: '10px',
+          borderBottom: `1.5px solid #0f172a`,
           marginBottom: `${theme.sectionGap}px`,
+          textAlign: centered ? 'center' : 'left',
         }}
       >
         <div style={{ flex: 1, minWidth: 0 }}>
@@ -241,10 +261,10 @@ export function renderHeaderForTemplate(
             style={{
               margin: 0,
               fontFamily: theme.headingFont,
-              fontSize: `${theme.nameSize}px`,
+              fontSize: `${theme.nameSize + 1}px`,
               fontWeight: 700,
               color: '#0f172a',
-              lineHeight: 1.18,
+              lineHeight: 1.16,
               letterSpacing: '-0.01em',
             }}
           >
@@ -265,7 +285,7 @@ export function renderHeaderForTemplate(
           {contacts.length > 0 && (
             <div
               style={{
-                marginTop: '7px',
+                marginTop: '6px',
                 fontSize: `${theme.smallSize}px`,
                 color: '#334155',
                 lineHeight: 1.45,
@@ -275,7 +295,15 @@ export function renderHeaderForTemplate(
               {contacts.map((c, idx) => (
                 <React.Fragment key={c.key}>
                   {idx > 0 && <span style={{ margin: '0 6px', color: '#94a3b8' }}>|</span>}
-                  <span>{c.label}</span>
+                  <span
+                    style={
+                      c.key === 'linkedin' || c.key === 'github' || c.key === 'website'
+                        ? { color: '#1d4ed8', textDecoration: 'underline' }
+                        : undefined
+                    }
+                  >
+                    {c.label}
+                  </span>
                 </React.Fragment>
               ))}
             </div>
@@ -287,8 +315,8 @@ export function renderHeaderForTemplate(
           showPhoto={settings.showPhoto}
           theme={theme}
           shape="square"
-          width={74}
-          height={88}
+          width={72}
+          height={86}
         />
       </div>
     );
@@ -297,24 +325,39 @@ export function renderHeaderForTemplate(
   if (templateId === 'executive-professional') {
     const contacts = buildContactEntries(data, 11, theme.accent);
     const hasPhoto = settings.showPhoto;
+    const phoneText = cleanText(p.phone);
+    const emailText = cleanText(p.email);
+    const locationText = cleanText(p.location);
+    const linkItems = contacts.filter(
+      (c) => c.key !== 'location' && c.key !== 'phone' && c.key !== 'email'
+    );
+
     return (
       <div
         style={{
-          paddingBottom: '14px',
-          borderBottom: `2px solid ${theme.accent}`,
-          boxShadow: `0 3px 0 -1px #ffffff, 0 4px 0 -1px ${theme.accentBorder}`,
           marginBottom: `${theme.sectionGap + 2}px`,
         }}
       >
         <div
           style={{
             display: 'flex',
-            alignItems: 'center',
-            justifyContent: hasPhoto ? 'space-between' : 'center',
+            alignItems: 'flex-start',
+            justifyContent: hasPhoto ? 'flex-start' : 'center',
             textAlign: hasPhoto ? 'left' : 'center',
             gap: '20px',
           }}
         >
+          {hasPhoto && (
+            <PhotoBox
+              photo={p.photo}
+              fullName={name}
+              showPhoto={settings.showPhoto}
+              theme={theme}
+              shape="square"
+              width={90}
+              height={110}
+            />
+          )}
           <div style={{ flex: 1, minWidth: 0 }}>
             <h1
               style={{
@@ -323,9 +366,9 @@ export function renderHeaderForTemplate(
                 fontSize: `${theme.nameSize + 2}px`,
                 fontWeight: 700,
                 color: '#0f172a',
-                letterSpacing: '0.04em',
+                letterSpacing: '0.03em',
                 textTransform: 'uppercase',
-                lineHeight: 1.15,
+                lineHeight: 1.12,
               }}
             >
               {name}
@@ -334,49 +377,77 @@ export function renderHeaderForTemplate(
               <div
                 style={{
                   marginTop: '4px',
+                  fontFamily: theme.headingFont,
                   fontSize: `${theme.roleSize}px`,
-                  fontWeight: 600,
-                  color: theme.accent,
-                  letterSpacing: '0.06em',
-                  textTransform: 'uppercase',
+                  fontStyle: 'italic',
+                  fontWeight: 500,
+                  color: '#334155',
                 }}
               >
                 {jobTitle}
               </div>
             )}
-            {contacts.length > 0 && (
+            <div
+              style={{
+                marginTop: '8px',
+                borderTop: `1.5px solid ${theme.accent}`,
+                borderBottom: `1px solid ${theme.accentBorder}`,
+                height: '3px',
+              }}
+            />
+            {hasPhoto ? (
               <div
                 style={{
-                  marginTop: '9px',
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  justifyContent: hasPhoto ? 'flex-start' : 'center',
-                  gap: '6px 14px',
+                  marginTop: '7px',
                   fontSize: `${theme.smallSize}px`,
-                  color: '#475569',
+                  color: '#334155',
+                  lineHeight: 1.48,
                 }}
               >
-                {contacts.map((c) => (
-                  <span
-                    key={c.key}
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', overflowWrap: 'anywhere' }}
-                  >
-                    {c.icon}
-                    <span>{c.label}</span>
-                  </span>
-                ))}
+                {locationText && <div>{locationText}</div>}
+                {phoneText && <div>Telepon: {phoneText}</div>}
+                {emailText && <div>Email: {emailText}</div>}
+                {linkItems.length > 0 && (
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 12px', marginTop: '2px' }}>
+                    {linkItems.map((c) => (
+                      <span key={c.key} style={{ overflowWrap: 'anywhere' }}>
+                        {c.label}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
+            ) : (
+              contacts.length > 0 && (
+                <div
+                  style={{
+                    marginTop: '8px',
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    justifyContent: 'center',
+                    gap: '5px 14px',
+                    fontSize: `${theme.smallSize}px`,
+                    color: '#475569',
+                  }}
+                >
+                  {contacts.map((c) => (
+                    <span
+                      key={c.key}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '5px',
+                        overflowWrap: 'anywhere',
+                      }}
+                    >
+                      {c.icon}
+                      <span>{c.label}</span>
+                    </span>
+                  ))}
+                </div>
+              )
             )}
           </div>
-          <PhotoBox
-            photo={p.photo}
-            fullName={name}
-            showPhoto={settings.showPhoto}
-            theme={theme}
-            shape="rounded"
-            width={84}
-            height={92}
-          />
         </div>
       </div>
     );
@@ -744,6 +815,24 @@ function SectionHeading({
     );
   }
 
+  if (templateId === 'balanced-two-column') {
+    return (
+      <div
+        style={{
+          fontFamily: theme.headingFont,
+          fontSize: `${theme.sectionTitleSize}px`,
+          fontWeight: 800,
+          textTransform: 'uppercase',
+          letterSpacing: '0.04em',
+          color: '#0f172a',
+          marginBottom: '9px',
+        }}
+      >
+        {displayTitle}
+      </div>
+    );
+  }
+
   // modern-professional & modern-two-column
   return (
     <div
@@ -785,12 +874,45 @@ function SectionHeading({
 function BulletList({
   items,
   theme,
+  dash = false,
 }: {
   items: string[];
   theme: TemplateTheme;
+  dash?: boolean;
 }) {
   const cleaned = cleanStringList(items);
   if (cleaned.length === 0) return null;
+  if (dash) {
+    return (
+      <div
+        style={{
+          margin: '4px 0 0 0',
+          color: '#334155',
+          fontSize: `${theme.bodySize - 0.3}px`,
+          lineHeight: theme.lineHeight,
+        }}
+      >
+        {cleaned.map((line, i) => (
+          <div
+            key={i}
+            style={{
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: '6px',
+              marginBottom: '2.5px',
+              overflowWrap: 'anywhere',
+            }}
+          >
+            <span style={{ color: '#64748b', flexShrink: 0 }}>–</span>
+            <span>
+              <RichText text={line} />
+            </span>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
   return (
     <ul
       style={{
@@ -803,7 +925,7 @@ function BulletList({
     >
       {cleaned.map((line, i) => (
         <li key={i} style={{ marginBottom: '2px', overflowWrap: 'anywhere' }}>
-          {line}
+          <RichText text={line} />
         </li>
       ))}
     </ul>
@@ -816,12 +938,14 @@ function SkillRowView({
   templateId,
   theme,
   compact = false,
+  isLanguageRow = false,
 }: {
   label: string;
   tags: string[];
   templateId: CVSettings['templateId'];
   theme: TemplateTheme;
   compact?: boolean;
+  isLanguageRow?: boolean;
 }) {
   if (tags.length === 0) return null;
 
@@ -830,6 +954,125 @@ function SkillRowView({
       <div style={{ marginBottom: '4px', fontSize: `${theme.bodySize}px`, color: '#1e293b' }}>
         <strong style={{ color: '#0f172a' }}>{label}: </strong>
         <span>{tags.join(', ')}</span>
+      </div>
+    );
+  }
+
+  if (templateId === 'executive-professional') {
+    return (
+      <div style={{ marginBottom: '6px' }}>
+        <div
+          style={{
+            fontWeight: 700,
+            fontSize: `${theme.bodySize}px`,
+            color: '#0f172a',
+            marginBottom: '2px',
+          }}
+        >
+          {label}
+        </div>
+        <ul
+          style={{
+            margin: 0,
+            paddingLeft: '16px',
+            color: '#334155',
+            fontSize: `${theme.bodySize - 0.3}px`,
+            lineHeight: theme.lineHeight,
+          }}
+        >
+          <li style={{ overflowWrap: 'anywhere' }}>{tags.join(', ')}</li>
+        </ul>
+      </div>
+    );
+  }
+
+  if (templateId === 'balanced-two-column') {
+    if (isLanguageRow) {
+      return (
+        <div style={{ marginTop: '6px' }}>
+          <div
+            style={{
+              fontSize: `${theme.smallSize}px`,
+              fontWeight: 700,
+              color: '#475569',
+              marginBottom: '6px',
+            }}
+          >
+            {label}
+          </div>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+              gap: '8px',
+            }}
+          >
+            {tags.map((tag, idx) => {
+              const match = tag.match(/^([^(]+?)\s*\(([^)]+)\)$/);
+              const langName = match ? match[1].trim() : tag;
+              const level = match ? match[2].trim() : '';
+              return (
+                <div key={`${tag}-${idx}`} style={{ minWidth: 0 }}>
+                  <div
+                    style={{
+                      fontWeight: 700,
+                      fontSize: `${theme.smallSize + 0.3}px`,
+                      color: '#0f172a',
+                    }}
+                  >
+                    {langName}
+                  </div>
+                  {level && (
+                    <div
+                      style={{
+                        fontSize: `${theme.smallSize - 0.8}px`,
+                        fontStyle: 'italic',
+                        color: '#64748b',
+                      }}
+                    >
+                      {level}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div style={{ marginBottom: '7px' }}>
+        <div
+          style={{
+            fontSize: `${theme.smallSize - 0.3}px`,
+            fontWeight: 600,
+            color: '#64748b',
+            marginBottom: '4px',
+          }}
+        >
+          {label}
+        </div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px' }}>
+          {tags.map((tag, idx) => (
+            <span
+              key={`${tag}-${idx}`}
+              style={{
+                display: 'inline-block',
+                padding: '3px 8px',
+                borderRadius: '6px',
+                fontSize: `${theme.smallSize - 0.2}px`,
+                fontWeight: 500,
+                backgroundColor: '#ffffff',
+                color: '#1e293b',
+                border: '1px solid #94a3b8',
+                lineHeight: 1.3,
+              }}
+            >
+              {tag}
+            </span>
+          ))}
+        </div>
       </div>
     );
   }
@@ -878,8 +1121,9 @@ function buildWorkBlockItem(
   templateId: CVSettings['templateId'],
   theme: TemplateTheme
 ): React.ReactNode {
-  const isAcademic = templateId === 'academic-research';
-  if (isAcademic) {
+  const workLocation = cleanText(item.location);
+
+  if (templateId === 'academic-research') {
     return (
       <div style={{ display: 'flex', gap: '14px', alignItems: 'flex-start' }}>
         <div
@@ -901,11 +1145,185 @@ function buildWorkBlockItem(
           </div>
           {cleanText(item.description) && (
             <div style={{ marginTop: '3px', color: '#334155', fontSize: `${theme.bodySize}px` }}>
-              {cleanText(item.description)}
+              <RichText text={cleanText(item.description)} />
             </div>
           )}
           <BulletList items={item.achievements} theme={theme} />
         </div>
+      </div>
+    );
+  }
+
+  if (templateId === 'ats-friendly') {
+    return (
+      <div>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'baseline',
+            gap: '10px',
+          }}
+        >
+          <div style={{ fontWeight: 700, fontSize: `${theme.itemTitleSize}px`, color: '#0f172a' }}>
+            {cleanText(item.company) || cleanText(item.position)}
+          </div>
+          {workLocation && (
+            <span style={{ fontSize: `${theme.smallSize}px`, color: '#334155', whiteSpace: 'nowrap' }}>
+              {workLocation}
+            </span>
+          )}
+        </div>
+        {(cleanText(item.position) || cleanText(item.period)) && (
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'baseline',
+              gap: '10px',
+            }}
+          >
+            <span style={{ fontSize: `${theme.bodySize}px`, color: '#1e293b', fontWeight: 500 }}>
+              {cleanText(item.company) ? cleanText(item.position) : ''}
+            </span>
+            {cleanText(item.period) && (
+              <span
+                style={{
+                  fontSize: `${theme.smallSize}px`,
+                  fontStyle: 'italic',
+                  color: '#475569',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {cleanText(item.period)}
+              </span>
+            )}
+          </div>
+        )}
+        {cleanText(item.description) && (
+          <div
+            style={{
+              marginTop: '3px',
+              color: '#334155',
+              fontSize: `${theme.bodySize}px`,
+              overflowWrap: 'anywhere',
+            }}
+          >
+            <RichText text={cleanText(item.description)} />
+          </div>
+        )}
+        <BulletList items={item.achievements} theme={theme} />
+      </div>
+    );
+  }
+
+  if (templateId === 'executive-professional') {
+    return (
+      <div>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'baseline',
+            gap: '10px',
+          }}
+        >
+          <span style={{ fontWeight: 700, fontSize: `${theme.itemTitleSize}px`, color: '#0f172a' }}>
+            {cleanText(item.position) || cleanText(item.company)}
+          </span>
+          {cleanText(item.period) && (
+            <span
+              style={{
+                fontWeight: 700,
+                fontSize: `${theme.smallSize}px`,
+                color: '#0f172a',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {cleanText(item.period)}
+            </span>
+          )}
+        </div>
+        {(cleanText(item.company) || workLocation) && (
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'baseline',
+              gap: '10px',
+            }}
+          >
+            <span style={{ fontStyle: 'italic', fontSize: `${theme.bodySize}px`, color: '#334155' }}>
+              {cleanText(item.position) ? cleanText(item.company) : ''}
+            </span>
+            {workLocation && (
+              <span
+                style={{
+                  fontStyle: 'italic',
+                  fontSize: `${theme.smallSize}px`,
+                  color: '#475569',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {workLocation}
+              </span>
+            )}
+          </div>
+        )}
+        {cleanText(item.description) && (
+          <div
+            style={{
+              marginTop: '3px',
+              color: '#334155',
+              fontSize: `${theme.bodySize}px`,
+              overflowWrap: 'anywhere',
+            }}
+          >
+            <RichText text={cleanText(item.description)} />
+          </div>
+        )}
+        <BulletList items={item.achievements} theme={theme} />
+      </div>
+    );
+  }
+
+  if (templateId === 'balanced-two-column') {
+    const metaLine = [cleanText(item.period), workLocation].filter(Boolean).join(' | ');
+    return (
+      <div>
+        <div style={{ fontWeight: 700, fontSize: `${theme.itemTitleSize}px`, color: '#0f172a' }}>
+          {cleanText(item.position) || cleanText(item.company)}
+        </div>
+        {cleanText(item.position) && cleanText(item.company) && (
+          <div style={{ fontSize: `${theme.bodySize}px`, fontWeight: 500, color: '#1e293b' }}>
+            {cleanText(item.company)}
+          </div>
+        )}
+        {metaLine && (
+          <div
+            style={{
+              fontSize: `${theme.smallSize}px`,
+              fontStyle: 'italic',
+              color: '#64748b',
+              marginTop: '1px',
+            }}
+          >
+            {metaLine}
+          </div>
+        )}
+        {cleanText(item.description) && (
+          <div
+            style={{
+              marginTop: '3px',
+              color: '#334155',
+              fontSize: `${theme.bodySize}px`,
+              overflowWrap: 'anywhere',
+            }}
+          >
+            <RichText text={cleanText(item.description)} />
+          </div>
+        )}
+        <BulletList items={item.achievements} theme={theme} dash />
       </div>
     );
   }
@@ -938,7 +1356,7 @@ function buildWorkBlockItem(
             </span>
           )}
         </div>
-        {cleanText(item.period) && (
+        {(cleanText(item.period) || workLocation) && (
           <span
             style={{
               fontSize: `${theme.smallSize}px`,
@@ -948,7 +1366,7 @@ function buildWorkBlockItem(
               whiteSpace: 'nowrap',
             }}
           >
-            {cleanText(item.period)}
+            {[cleanText(item.period), workLocation].filter(Boolean).join(' · ')}
           </span>
         )}
       </div>
@@ -961,7 +1379,7 @@ function buildWorkBlockItem(
             overflowWrap: 'anywhere',
           }}
         >
-          {cleanText(item.description)}
+          <RichText text={cleanText(item.description)} />
         </div>
       )}
       <BulletList items={item.achievements} theme={theme} />
@@ -1724,6 +2142,7 @@ export function buildSectionBlocks(
             templateId={templateId}
             theme={theme}
             compact={compact}
+            isLanguageRow={row.key === 'languages'}
           />
         );
         blocks.push({
@@ -1942,7 +2361,123 @@ export function renderTwoColumnMainHeader(
   );
 }
 
+export function renderBalancedTwoColTopHeader(
+  data: CVData,
+  settings: CVSettings,
+  theme: TemplateTheme
+): React.ReactNode {
+  const p = data.personalInfo;
+  const name = cleanText(p.fullName) || 'Nama Lengkap Anda';
+  const jobTitle = cleanText(p.jobTitle);
+  const summary =
+    !settings.disabledSections.includes('summary') ? cleanText(p.summary) : '';
+  const contacts = buildContactEntries(data, 11.5, '#475569');
+
+  return (
+    <div style={{ marginBottom: `${theme.sectionGap}px` }}>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'flex-start',
+          justifyContent: 'space-between',
+          gap: '18px',
+        }}
+      >
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <h1
+            style={{
+              margin: 0,
+              fontFamily: theme.headingFont,
+              fontSize: `${theme.nameSize + 1}px`,
+              fontWeight: 700,
+              color: '#0f172a',
+              letterSpacing: '-0.02em',
+              lineHeight: 1.15,
+            }}
+          >
+            {name}
+          </h1>
+          {jobTitle && (
+            <div
+              style={{
+                marginTop: '3px',
+                fontSize: `${theme.roleSize + 0.5}px`,
+                fontWeight: 500,
+                color: '#64748b',
+              }}
+            >
+              {jobTitle}
+            </div>
+          )}
+          {summary && (
+            <div
+              style={{
+                marginTop: '8px',
+                fontSize: `${theme.bodySize}px`,
+                color: '#334155',
+                lineHeight: theme.lineHeight,
+                overflowWrap: 'anywhere',
+              }}
+            >
+              <RichText text={summary} />
+            </div>
+          )}
+        </div>
+        <PhotoBox
+          photo={p.photo}
+          fullName={name}
+          showPhoto={settings.showPhoto}
+          theme={theme}
+          shape="rounded"
+          width={80}
+          height={88}
+        />
+      </div>
+
+      {contacts.length > 0 && (
+        <div
+          style={{
+            marginTop: '11px',
+            marginLeft: `-${theme.pagePadX}px`,
+            marginRight: `-${theme.pagePadX}px`,
+            padding: `8px ${theme.pagePadX}px`,
+            backgroundColor: '#f1f5f9',
+            borderTop: '1px solid #e2e8f0',
+            borderBottom: '1px solid #e2e8f0',
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: '6px 18px',
+            fontSize: `${theme.smallSize}px`,
+            color: '#334155',
+          }}
+        >
+          {contacts.map((c) => (
+            <span
+              key={c.key}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                overflowWrap: 'anywhere',
+              }}
+            >
+              {c.icon}
+              <span>{c.label}</span>
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export const SIDEBAR_SECTION_SET = new Set<CVSectionKey>([
+  'skills',
+  'education',
+  'achievements',
+]);
+
+export const BALANCED_RIGHT_SECTION_SET = new Set<CVSectionKey>([
   'skills',
   'education',
   'achievements',

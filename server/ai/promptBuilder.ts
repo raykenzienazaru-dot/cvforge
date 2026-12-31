@@ -70,6 +70,7 @@ FORMAT OUTPUT WAJIB BERUPA JSON VALID DENGAN STRUKTUR PERSIS BERIKUT:
         "company": "",
         "position": "",
         "period": "",
+        "location": "",
         "description": "",
         "achievements": []
       }

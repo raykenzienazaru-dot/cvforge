@@ -63,6 +63,7 @@ function sanitizeCVData(raw: Record<string, unknown>): CVData {
           company: safeString(rec.company),
           position: safeString(rec.position),
           period: safeString(rec.period),
+          location: safeString(rec.location),
           description: safeString(rec.description),
           achievements: safeStringArray(rec.achievements),
         };

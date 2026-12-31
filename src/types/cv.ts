@@ -3,6 +3,7 @@ export type TemplateId =
   | 'ats-friendly'
   | 'executive-professional'
   | 'modern-two-column'
+  | 'balanced-two-column'
   | 'academic-research'
   | 'creative-technology';
 
@@ -57,6 +58,7 @@ export interface WorkExperienceItem {
   company: string;
   position: string;
   period: string;
+  location?: string;
   description: string;
   achievements: string[];
 }

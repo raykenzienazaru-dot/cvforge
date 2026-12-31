@@ -108,6 +108,18 @@ export const TEMPLATES_META: TemplateMetadata[] = [
     supportsSidebar: true,
   },
   {
+    id: 'balanced-two-column',
+    name: 'Balanced Executive Grid',
+    category: 'Executive',
+    tagline: 'Header penuh + grid 2 kolom seimbang & modern',
+    description:
+      'Terinspirasi CV eksekutif modern dengan header penuh, bar kontak horizontal, serta dua kolom putih seimbang untuk pengalaman & keahlian.',
+    recommendedFor: ['Analis', 'Konsultan', 'Manajemen & Tech'],
+    defaultAccent: '#334155',
+    defaultFont: 'plus-jakarta',
+    supportsSidebar: true,
+  },
+  {
     id: 'academic-research',
     name: 'Academic & Research',
     category: 'Academic',
@@ -296,11 +308,12 @@ export const SAMPLE_CV_DATA: CVData = {
       company: 'PT Awan Digital Nusantara',
       position: 'Software Engineer',
       period: 'Jul 2023 – Sekarang',
+      location: 'Jakarta Selatan',
       description:
         'Mengembangkan dashboard SaaS analitik dan sistem desain komponen internal menggunakan React, TypeScript, dan PostgreSQL.',
       achievements: [
-        'Mempercepat waktu muat halaman utama hingga 42% melalui code splitting dan optimasi query.',
-        'Merancang pustaka 35+ komponen UI reusable yang digunakan oleh 4 tim produk.',
+        'Mempercepat waktu muat halaman utama hingga **42%** melalui code splitting dan optimasi query.',
+        'Merancang pustaka **35+ komponen UI reusable** yang digunakan oleh 4 tim produk.',
       ],
     },
     {
@@ -308,10 +321,11 @@ export const SAMPLE_CV_DATA: CVData = {
       company: 'Karsa Teknologi Studio',
       position: 'Frontend Developer Intern',
       period: 'Jan 2023 – Jun 2023',
+      location: 'Bandung',
       description:
         'Berkolaborasi dengan tim desain UI/UX mengimplementasikan antarmuka portal pembelajaran interaktif.',
       achievements: [
-        'Meningkatkan skor Lighthouse Accessibility dari 78 menjadi 97.',
+        'Meningkatkan skor Lighthouse Accessibility dari **78 menjadi 97**.',
       ],
     },
   ],
