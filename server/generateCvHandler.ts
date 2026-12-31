@@ -1,8 +1,8 @@
-import { aiPromptRequestSchema } from '../src/schemas/cvSchema';
-import { runLocalDeterministicParser } from './ai/localParser';
-import { normalizeAndValidateAIResponse } from './ai/normalizeAndValidate';
-import { resolveAIProvider } from './ai/providerFactory';
-import { AIProviderConfigError } from './ai/types';
+import { aiPromptRequestSchema } from '../src/schemas/cvSchema.js';
+import { runLocalDeterministicParser } from './ai/localParser.js';
+import { normalizeAndValidateAIResponse } from './ai/normalizeAndValidate.js';
+import { resolveAIProvider } from './ai/providerFactory.js';
+import { AIProviderConfigError } from './ai/types.js';
 
 export interface HandlerResult {
   status: number;

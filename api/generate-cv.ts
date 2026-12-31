@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { handleGenerateCVRequest } from '../server/generateCvHandler';
+import { handleGenerateCVRequest } from '../server/generateCvHandler.js';
 
 interface ServerlessReq extends IncomingMessage {
   body?: unknown;

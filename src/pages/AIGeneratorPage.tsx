@@ -103,7 +103,15 @@ export const AIGeneratorPage: React.FC<AIGeneratorPageProps> = ({
         }),
       });
 
-      const payload = (await res.json()) as Record<string, unknown>;
+      const rawBody = await res.text();
+      let payload: Record<string, unknown> = {};
+      try {
+        payload = rawBody ? (JSON.parse(rawBody) as Record<string, unknown>) : {};
+      } catch {
+        throw new Error(
+          `Server mengembalikan respons tidak valid (HTTP ${res.status}). Silakan coba lagi atau gunakan Smart Parser Lokal.`
+        );
+      }
 
       if (!res.ok) {
         if (payload.code === 'AI_KEY_MISSING') {

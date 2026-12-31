@@ -1,6 +1,6 @@
 import type { CVHeadingLanguage } from '../../src/types/cv';
-import { buildCVExtractionSystemPrompt } from './promptBuilder';
-import { AIProviderRequestError, type CVAIProvider } from './types';
+import { buildCVExtractionSystemPrompt } from './promptBuilder.js';
+import { AIProviderRequestError, type CVAIProvider } from './types.js';
 
 export class GeminiProvider implements CVAIProvider {
   readonly id = 'gemini';

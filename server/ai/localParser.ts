@@ -7,7 +7,7 @@ import type {
   ProjectItem,
   WorkExperienceItem,
 } from '../../src/types/cv';
-import { createId } from '../../src/utils/cvHelpers';
+import { createId } from '../../src/utils/cvHelpers.js';
 
 const KNOWN_PROGRAMMING_LANGS = [
   'C++',

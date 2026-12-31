@@ -1,6 +1,6 @@
 import type { CVHeadingLanguage } from '../../src/types/cv';
-import { buildCVExtractionSystemPrompt } from './promptBuilder';
-import { AIProviderRequestError, type CVAIProvider } from './types';
+import { buildCVExtractionSystemPrompt } from './promptBuilder.js';
+import { AIProviderRequestError, type CVAIProvider } from './types.js';
 
 const DEFAULT_GROQ_MODELS = [
   'openai/gpt-oss-120b',

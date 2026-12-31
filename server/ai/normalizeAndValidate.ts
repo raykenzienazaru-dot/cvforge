@@ -1,11 +1,11 @@
-import { aiRawOutputSchema } from '../../src/schemas/cvSchema';
+import { aiRawOutputSchema } from '../../src/schemas/cvSchema.js';
 import type {
   AIGenerateResponse,
   AIValidationReport,
   CVData,
   CVSectionKey,
 } from '../../src/types/cv';
-import { createId, hasSectionContent } from '../../src/utils/cvHelpers';
+import { createId, hasSectionContent } from '../../src/utils/cvHelpers.js';
 
 function safeString(v: unknown): string {
   return typeof v === 'string' ? v.trim() : '';
@@ -142,10 +142,19 @@ function buildDeterministicValidation(
   );
 
   const missingSet = new Set<string>(safeStringArray(aiValidation?.missingFields));
-  if (!hasName) missingSet.add('Nama lengkap belum teridentifikasi.');
-  if (!hasEducation) missingSet.add('Informasi pendidikan belum ditemukan.');
-  if (!p.email.trim()) missingSet.add('Alamat email belum dicantumkan.');
-  if (!p.phone.trim()) missingSet.add('Nomor telepon belum dicantumkan.');
+  const missingJoined = Array.from(missingSet).join(' ').toLowerCase();
+  if (!hasName && !missingJoined.includes('nama')) {
+    missingSet.add('Nama lengkap belum teridentifikasi.');
+  }
+  if (!hasEducation && !missingJoined.includes('pendidikan')) {
+    missingSet.add('Informasi pendidikan belum ditemukan.');
+  }
+  if (!p.email.trim() && !missingJoined.includes('email')) {
+    missingSet.add('Alamat email belum dicantumkan.');
+  }
+  if (!p.phone.trim() && !missingJoined.includes('telepon') && !missingJoined.includes('phone')) {
+    missingSet.add('Nomor telepon belum dicantumkan.');
+  }
 
   const conflicts = new Set<string>(safeStringArray(aiValidation?.conflicts));
   for (const edu of cvData.education) {

@@ -1,7 +1,7 @@
-import { GeminiProvider } from './geminiProvider';
-import { GroqProvider } from './groqProvider';
-import { OpenAIProvider } from './openaiProvider';
-import { AIProviderConfigError, type CVAIProvider } from './types';
+import { GeminiProvider } from './geminiProvider.js';
+import { GroqProvider } from './groqProvider.js';
+import { OpenAIProvider } from './openaiProvider.js';
+import { AIProviderConfigError, type CVAIProvider } from './types.js';
 
 export function resolveAIProvider(env: Record<string, string | undefined>): CVAIProvider {
   const preferred = (env.AI_PROVIDER ?? '').trim().toLowerCase();
