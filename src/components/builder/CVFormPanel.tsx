@@ -814,6 +814,7 @@ export const CVFormPanel: React.FC<CVFormPanelProps> = ({
                   issuer: '',
                   year: '',
                   description: '',
+                  link: '',
                 })
               }
               addLabel="Tambah Prestasi"
@@ -829,6 +830,7 @@ export const CVFormPanel: React.FC<CVFormPanelProps> = ({
                     issuer: '',
                     year: '',
                     description: '',
+                    link: '',
                   })
                 }
               />
@@ -878,6 +880,14 @@ export const CVFormPanel: React.FC<CVFormPanelProps> = ({
                       rows={2}
                       {...register(`achievements.${index}.description`)}
                       placeholder="Detail singkat pencapaian atau cakupan sertifikasi..."
+                      className={inputClass}
+                    />
+                  </div>
+                  <div>
+                    <label className={labelClass}>Link Bukti / Sertifikat (Opsional)</label>
+                    <input
+                      {...register(`achievements.${index}.link`)}
+                      placeholder="Contoh: https://drive.google.com/file/d/..."
                       className={inputClass}
                     />
                   </div>

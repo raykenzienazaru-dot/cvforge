@@ -23,6 +23,7 @@ import type {
 import {
   cleanStringList,
   cleanText,
+  ensureHref,
   formatUrlDisplay,
   getActiveAchievements,
   getActiveAdditional,
@@ -58,6 +59,69 @@ function RichText({ text }: { text: string }) {
         return <React.Fragment key={idx}>{part}</React.Fragment>;
       })}
     </>
+  );
+}
+
+function RenderLinkList({
+  rawLink,
+  prefix,
+  theme,
+  templateId,
+  compact = false,
+}: {
+  rawLink?: string;
+  prefix?: string;
+  theme: TemplateTheme;
+  templateId: CVSettings['templateId'];
+  compact?: boolean;
+}) {
+  const raw = cleanText(rawLink);
+  if (!raw) return null;
+  const urls = raw
+    .split('|')
+    .map((u) => u.trim())
+    .filter(Boolean);
+  if (urls.length === 0) return null;
+
+  const isTech = templateId === 'creative-technology';
+
+  return (
+    <div
+      style={{
+        marginTop: '2.5px',
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        gap: '3px 10px',
+        fontSize: `${compact ? theme.smallSize - 0.8 : theme.smallSize - 0.3}px`,
+        fontFamily: isTech ? theme.monoFont : theme.bodyFont,
+        lineHeight: 1.35,
+      }}
+    >
+      {prefix && (
+        <span style={{ fontWeight: 600, color: '#475569' }}>{prefix}</span>
+      )}
+      {urls.map((url, idx) => (
+        <a
+          key={`${url}-${idx}`}
+          href={ensureHref(url)}
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '3px',
+            color: templateId === 'ats-friendly' ? '#1d4ed8' : theme.accent,
+            textDecoration: 'underline',
+            overflowWrap: 'anywhere',
+            wordBreak: 'break-word',
+          }}
+        >
+          {templateId !== 'ats-friendly' && <ExternalLink size={9.5} style={{ flexShrink: 0 }} />}
+          <span>{formatUrlDisplay(url)}</span>
+        </a>
+      ))}
+    </div>
   );
 }
 
@@ -1650,34 +1714,23 @@ function buildProjectBlockItem(
             </span>
           )}
         </div>
-        {cleanText(item.link) && (
-          <span
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '4px',
-              fontSize: `${theme.smallSize}px`,
-              color: theme.accent,
-              fontFamily: isTechTemplate ? theme.monoFont : theme.bodyFont,
-              overflowWrap: 'anywhere',
-            }}
-          >
-            {templateId !== 'ats-friendly' && <ExternalLink size={10} />}
-            {formatUrlDisplay(item.link)}
-          </span>
-        )}
       </div>
       {cleanText(item.description) && (
         <div style={{ marginTop: '3px', color: '#334155', fontSize: `${theme.bodySize}px` }}>
-          {cleanText(item.description)}
+          <RichText text={cleanText(item.description)} />
         </div>
       )}
       {cleanText(item.outcome) && (
         <div style={{ marginTop: '3px', color: '#1e293b', fontSize: `${theme.bodySize - 0.2}px` }}>
           <strong>{outcomeLabel}: </strong>
-          {cleanText(item.outcome)}
+          <RichText text={cleanText(item.outcome)} />
         </div>
       )}
+      <RenderLinkList
+        rawLink={item.link}
+        theme={theme}
+        templateId={templateId}
+      />
       {techs.length > 0 && (
         <div style={{ marginTop: '5px', display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
           {templateId === 'ats-friendly' ? (
@@ -1735,9 +1788,15 @@ function buildAchievementBlockItem(
           </div>
           {cleanText(item.description) && (
             <div style={{ marginTop: '2px', color: '#334155', fontSize: `${theme.bodySize}px` }}>
-              {cleanText(item.description)}
+              <RichText text={cleanText(item.description)} />
             </div>
           )}
+          <RenderLinkList
+            rawLink={item.link}
+            prefix="Bukti:"
+            theme={theme}
+            templateId={templateId}
+          />
         </div>
       </div>
     );
@@ -1785,9 +1844,16 @@ function buildAchievementBlockItem(
             fontSize: `${compact ? theme.smallSize : theme.bodySize}px`,
           }}
         >
-          {cleanText(item.description)}
+          <RichText text={cleanText(item.description)} />
         </div>
       )}
+      <RenderLinkList
+        rawLink={item.link}
+        prefix="Bukti:"
+        theme={theme}
+        templateId={templateId}
+        compact={compact}
+      />
     </div>
   );
 }

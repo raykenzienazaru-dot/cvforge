@@ -120,6 +120,23 @@ export function App() {
     setDataRevision((r) => r + 1);
   }, []);
 
+  const handleImportBundle = useCallback(
+    (nextData: CVData, nextSettings?: Partial<CVSettings>) => {
+      const cloned = structuredClone(nextData);
+      setCvData(cloned);
+      saveCVData(cloned);
+      setDataRevision((r) => r + 1);
+      if (nextSettings) {
+        const mergedSettings: CVSettings = {
+          ...cvSettings,
+          ...nextSettings,
+        };
+        handleSettingsChange(mergedSettings);
+      }
+    },
+    [cvSettings, handleSettingsChange]
+  );
+
   const handleResetAll = useCallback(() => {
     const empty = structuredClone(EMPTY_CV_DATA);
     setCvData(empty);
@@ -186,6 +203,7 @@ export function App() {
             settings={cvSettings}
             onDataChange={handleDataChange}
             onSettingsChange={handleSettingsChange}
+            onImportBundle={handleImportBundle}
             onLoadSample={handleLoadSample}
             onResetAll={handleResetAll}
             onNavigate={navigate}

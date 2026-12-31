@@ -95,6 +95,7 @@ export interface AchievementItem {
   issuer: string;
   year: string;
   description: string;
+  link?: string;
 }
 
 export interface AdditionalExperienceItem {

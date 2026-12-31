@@ -5,6 +5,7 @@ import {
   Download,
   Eye,
   FileImage,
+  FileJson,
   Loader2,
   Maximize2,
   PenLine,
@@ -14,6 +15,7 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import { CVFormPanel } from '../components/builder/CVFormPanel';
+import { JsonIOModal } from '../components/builder/JsonIOModal';
 import { A4DocumentRenderer } from '../components/cv/A4DocumentRenderer';
 import { FullscreenPreviewModal } from '../components/cv/FullscreenPreviewModal';
 import { TEMPLATES_META } from '../data/presets';
@@ -31,6 +33,7 @@ interface BuilderPageProps {
   settings: CVSettings;
   onDataChange: (next: CVData) => void;
   onSettingsChange: (next: CVSettings) => void;
+  onImportBundle: (nextData: CVData, nextSettings?: Partial<CVSettings>) => void;
   onLoadSample: () => void;
   onResetAll: () => void;
   onNavigate: (route: AppRoute) => void;
@@ -42,6 +45,7 @@ export const BuilderPage: React.FC<BuilderPageProps> = ({
   settings,
   onDataChange,
   onSettingsChange,
+  onImportBundle,
   onLoadSample,
   onResetAll,
   onNavigate,
@@ -50,6 +54,7 @@ export const BuilderPage: React.FC<BuilderPageProps> = ({
   const [previewScale, setPreviewScale] = useState(0.66);
   const [pageCount, setPageCount] = useState(1);
   const [fullscreenOpen, setFullscreenOpen] = useState(false);
+  const [jsonModalOpen, setJsonModalOpen] = useState(false);
   const [exportBusy, setExportBusy] = useState<'pdf' | 'png' | null>(null);
   const pageElementsRef = useRef<HTMLElement[]>([]);
 
@@ -126,6 +131,14 @@ export const BuilderPage: React.FC<BuilderPageProps> = ({
           >
             <Database className="h-3.5 w-3.5 text-slate-500" />
             <span>Muat Contoh Data</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setJsonModalOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            <FileJson className="h-3.5 w-3.5 text-indigo-700" />
+            <span>Impor / Ekspor JSON</span>
           </button>
           <button
             type="button"
@@ -321,6 +334,14 @@ export const BuilderPage: React.FC<BuilderPageProps> = ({
         onClose={() => setFullscreenOpen(false)}
         data={data}
         settings={settings}
+      />
+
+      <JsonIOModal
+        isOpen={jsonModalOpen}
+        onClose={() => setJsonModalOpen(false)}
+        data={data}
+        settings={settings}
+        onImport={onImportBundle}
       />
     </div>
   );

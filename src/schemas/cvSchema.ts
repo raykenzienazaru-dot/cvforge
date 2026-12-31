@@ -73,6 +73,7 @@ export const achievementItemSchema = z.object({
   issuer: z.string(),
   year: z.string(),
   description: z.string(),
+  link: z.string().optional(),
 });
 
 export const additionalExperienceItemSchema = z.object({

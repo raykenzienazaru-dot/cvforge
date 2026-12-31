@@ -108,7 +108,8 @@ FORMAT OUTPUT WAJIB BERUPA JSON VALID DENGAN STRUKTUR PERSIS BERIKUT:
         "title": "",
         "issuer": "",
         "year": "",
-        "description": ""
+        "description": "",
+        "link": ""
       }
     ],
     "additionalExperience": [
