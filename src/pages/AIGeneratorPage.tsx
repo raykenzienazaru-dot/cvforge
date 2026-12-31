@@ -258,29 +258,28 @@ export const AIGeneratorPage: React.FC<AIGeneratorPageProps> = ({
                     <p className="font-semibold">{errorMsg}</p>
                     {isKeyMissingError && (
                       <p className="text-amber-800 leading-relaxed">
-                        Untuk memakai Gemini atau OpenAI API sungguhan, salin{' '}
+                        Untuk memakai Groq, Gemini, atau OpenAI API sungguhan, salin{' '}
                         <code className="rounded bg-amber-100 px-1 py-0.5">.env.example</code>{' '}
                         menjadi <code className="rounded bg-amber-100 px-1 py-0.5">.env</code>{' '}
-                        lalu isi <code className="rounded bg-amber-100 px-1 py-0.5">GEMINI_API_KEY</code>{' '}
-                        atau <code className="rounded bg-amber-100 px-1 py-0.5">OPENAI_API_KEY</code>{' '}
+                        lalu isi <code className="rounded bg-amber-100 px-1 py-0.5">GROQ_API_KEY</code>,{' '}
+                        <code className="rounded bg-amber-100 px-1 py-0.5">GEMINI_API_KEY</code>, atau{' '}
+                        <code className="rounded bg-amber-100 px-1 py-0.5">OPENAI_API_KEY</code>{' '}
                         dan restart server.
                       </p>
                     )}
                   </div>
                 </div>
-                {isKeyMissingError && (
-                  <div className="pt-1">
-                    <button
-                      type="button"
-                      disabled={loading}
-                      onClick={() => runGeneration(true)}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-amber-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-amber-800 disabled:opacity-60"
-                    >
-                      <Wand2 className="h-3.5 w-3.5" />
-                      <span>Proses dengan Smart Parser Lokal (Mode Demo Tanpa API Key)</span>
-                    </button>
-                  </div>
-                )}
+                <div className="pt-1">
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={() => runGeneration(true)}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-amber-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-amber-800 disabled:opacity-60"
+                  >
+                    <Wand2 className="h-3.5 w-3.5" />
+                    <span>Proses dengan Smart Parser Lokal (Mode Demo)</span>
+                  </button>
+                </div>
               </div>
             )}
 
