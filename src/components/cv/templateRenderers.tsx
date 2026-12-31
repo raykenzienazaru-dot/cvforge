@@ -2019,7 +2019,7 @@ export function buildSectionBlocks(
                     }
               }
             >
-              {summary}
+              <RichText text={summary} />
             </div>
           </div>
         ),
@@ -2045,7 +2045,7 @@ export function buildSectionBlocks(
                     }
               }
             >
-              {summary}
+              <RichText text={summary} />
             </div>
           </div>
         ),
