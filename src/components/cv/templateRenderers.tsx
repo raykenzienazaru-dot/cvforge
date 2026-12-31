@@ -111,7 +111,7 @@ function RenderLinkList({
             display: 'inline-flex',
             alignItems: 'center',
             gap: '3px',
-            color: templateId === 'ats-friendly' ? '#1d4ed8' : theme.accent,
+            color: '#1d4ed8',
             textDecoration: 'underline',
             overflowWrap: 'anywhere',
             wordBreak: 'break-word',
@@ -136,6 +136,11 @@ interface PhotoBoxProps {
   darkBg?: boolean;
 }
 
+function isMonochromeAccent(accent: string): boolean {
+  const low = accent.trim().toLowerCase();
+  return low === '#000000' || low === '#0f172a' || low === '#111827';
+}
+
 function PhotoBox({
   photo,
   fullName,
@@ -148,6 +153,7 @@ function PhotoBox({
 }: PhotoBoxProps) {
   if (!showPhoto) return null;
 
+  const isMonochrome = isMonochromeAccent(theme.accent);
   const borderRadius =
     shape === 'circle' ? '9999px' : shape === 'rounded' ? '12px' : '6px';
 
@@ -161,8 +167,8 @@ function PhotoBox({
         overflow: 'hidden',
         border: darkBg
           ? `2.5px solid ${theme.accent}`
-          : `2px solid ${theme.accentBorder}`,
-        backgroundColor: darkBg ? '#1e293b' : theme.accentSoft,
+          : `2px solid ${isMonochrome ? '#cbd5e1' : theme.accentBorder}`,
+        backgroundColor: darkBg ? '#1e293b' : isMonochrome ? '#f1f5f9' : theme.accentSoft,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -201,6 +207,7 @@ interface ContactEntry {
   key: string;
   label: string;
   icon: React.ReactNode;
+  href?: string;
 }
 
 function LinkedInIcon({ size, color }: { size: number; color: string }) {
@@ -254,6 +261,7 @@ function buildContactEntries(
       key: 'email',
       label: cleanText(p.email),
       icon: <Mail size={iconSize} color={iconColor} />,
+      href: `mailto:${cleanText(p.email)}`,
     });
   }
   if (cleanText(p.phone)) {
@@ -275,6 +283,7 @@ function buildContactEntries(
       key: 'linkedin',
       label: formatUrlDisplay(p.linkedin),
       icon: <LinkedInIcon size={iconSize} color={iconColor} />,
+      href: ensureHref(p.linkedin),
     });
   }
   if (cleanText(p.github)) {
@@ -282,6 +291,7 @@ function buildContactEntries(
       key: 'github',
       label: formatUrlDisplay(p.github),
       icon: <GitHubIcon size={iconSize} color={iconColor} />,
+      href: ensureHref(p.github),
     });
   }
   if (cleanText(p.website)) {
@@ -289,9 +299,30 @@ function buildContactEntries(
       key: 'website',
       label: formatUrlDisplay(p.website),
       icon: <Globe size={iconSize} color={iconColor} />,
+      href: ensureHref(p.website),
     });
   }
   return items;
+}
+
+function renderContactContent(entry: ContactEntry, darkBg = false): React.ReactNode {
+  if (!entry.href) {
+    return <span>{entry.label}</span>;
+  }
+  return (
+    <a
+      href={entry.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      style={{
+        color: darkBg ? '#93c5fd' : '#1d4ed8',
+        textDecoration: 'underline',
+        overflowWrap: 'anywhere',
+      }}
+    >
+      {entry.label}
+    </a>
+  );
 }
 
 export function renderHeaderForTemplate(
@@ -359,15 +390,7 @@ export function renderHeaderForTemplate(
               {contacts.map((c, idx) => (
                 <React.Fragment key={c.key}>
                   {idx > 0 && <span style={{ margin: '0 6px', color: '#94a3b8' }}>|</span>}
-                  <span
-                    style={
-                      c.key === 'linkedin' || c.key === 'github' || c.key === 'website'
-                        ? { color: '#1d4ed8', textDecoration: 'underline' }
-                        : undefined
-                    }
-                  >
-                    {c.label}
-                  </span>
+                  {renderContactContent(c)}
                 </React.Fragment>
               ))}
             </div>
@@ -470,12 +493,22 @@ export function renderHeaderForTemplate(
               >
                 {locationText && <div>{locationText}</div>}
                 {phoneText && <div>Telepon: {phoneText}</div>}
-                {emailText && <div>Email: {emailText}</div>}
+                {emailText && (
+                  <div>
+                    Email:{' '}
+                    <a
+                      href={`mailto:${emailText}`}
+                      style={{ color: '#1d4ed8', textDecoration: 'underline', overflowWrap: 'anywhere' }}
+                    >
+                      {emailText}
+                    </a>
+                  </div>
+                )}
                 {linkItems.length > 0 && (
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 12px', marginTop: '2px' }}>
                     {linkItems.map((c) => (
                       <span key={c.key} style={{ overflowWrap: 'anywhere' }}>
-                        {c.label}
+                        {renderContactContent(c)}
                       </span>
                     ))}
                   </div>
@@ -505,7 +538,7 @@ export function renderHeaderForTemplate(
                       }}
                     >
                       {c.icon}
-                      <span>{c.label}</span>
+                      {renderContactContent(c)}
                     </span>
                   ))}
                 </div>
@@ -578,7 +611,7 @@ export function renderHeaderForTemplate(
                     style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', overflowWrap: 'anywhere' }}
                   >
                     {c.icon}
-                    <span>{c.label}</span>
+                    {renderContactContent(c)}
                   </span>
                 ))}
               </div>
@@ -620,7 +653,7 @@ export function renderHeaderForTemplate(
               display: 'inline-block',
               fontFamily: theme.monoFont,
               fontSize: `${theme.smallSize - 1}px`,
-              color: '#a5b4fc',
+              color: isMonochromeAccent(theme.accent) ? '#cbd5e1' : '#a5b4fc',
               letterSpacing: '0.06em',
               marginBottom: '4px',
             }}
@@ -658,7 +691,7 @@ export function renderHeaderForTemplate(
                   style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', overflowWrap: 'anywhere' }}
                 >
                   {c.icon}
-                  <span>{c.label}</span>
+                  {renderContactContent(c, true)}
                 </span>
               ))}
             </div>
@@ -749,7 +782,7 @@ export function renderHeaderForTemplate(
                   style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', overflowWrap: 'anywhere' }}
                 >
                   {c.icon}
-                  <span>{c.label}</span>
+                  {renderContactContent(c)}
                 </span>
               ))}
             </div>
@@ -1142,6 +1175,10 @@ function SkillRowView({
   }
 
   const isTech = templateId === 'creative-technology';
+  const isMonochrome = isMonochromeAccent(theme.accent);
+  const pillBg = isTech ? '#f1f5f9' : isMonochrome ? '#f8fafc' : theme.accentSoft;
+  const pillColor = isTech || isMonochrome ? '#0f172a' : theme.accent;
+  const pillBorder = isTech || isMonochrome ? '#cbd5e1' : theme.accentBorder;
 
   return (
     <div style={{ marginBottom: compact ? '7px' : '6px' }}>
@@ -1166,9 +1203,9 @@ function SkillRowView({
               fontSize: `${theme.smallSize - 0.3}px`,
               fontFamily: isTech ? theme.monoFont : theme.bodyFont,
               fontWeight: 500,
-              backgroundColor: isTech ? '#f1f5f9' : theme.accentSoft,
-              color: isTech ? '#0f172a' : theme.accent,
-              border: `1px solid ${isTech ? '#cbd5e1' : theme.accentBorder}`,
+              backgroundColor: pillBg,
+              color: pillColor,
+              border: `1px solid ${pillBorder}`,
               lineHeight: 1.35,
             }}
           >
@@ -2372,7 +2409,7 @@ export function renderTwoColumnSidebarHeader(
                 }}
               >
                 <span style={{ marginTop: '2px', flexShrink: 0 }}>{c.icon}</span>
-                <span style={{ minWidth: 0 }}>{c.label}</span>
+                <span style={{ minWidth: 0 }}>{renderContactContent(c)}</span>
               </div>
             ))}
           </div>
@@ -2528,7 +2565,7 @@ export function renderBalancedTwoColTopHeader(
               }}
             >
               {c.icon}
-              <span>{c.label}</span>
+              {renderContactContent(c)}
             </span>
           ))}
         </div>

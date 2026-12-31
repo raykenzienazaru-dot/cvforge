@@ -146,6 +146,7 @@ export const TEMPLATES_META: TemplateMetadata[] = [
 ];
 
 export const ACCENT_COLOR_PRESETS = [
+  { name: 'Monochrome Black', hex: '#000000' },
   { name: 'Navy Classic', hex: '#1e3a8a' },
   { name: 'Indigo SaaS', hex: '#4338ca' },
   { name: 'Slate Graphite', hex: '#1e293b' },
