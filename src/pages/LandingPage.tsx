@@ -50,7 +50,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
               <p className="max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
                 Cukup isi formulir terstruktur atau ceritakan latar belakang Anda dalam
-                satu prompt AI. Dapatkan 7 template A4 modern dengan atau tanpa foto,
+                satu prompt AI. Dapatkan 8 template A4 modern termasuk format One-Page Compact,
                 live preview instan, serta ekspor PDF &amp; PNG siap kirim.
               </p>
 
@@ -88,7 +88,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-3 text-xs text-slate-600">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-                  <span>7 Template A4 Siap Pakai</span>
+                  <span>8 Template A4 Siap Pakai</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
@@ -162,7 +162,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 step: '02',
                 icon: <LayoutTemplate className="h-5 w-5 text-indigo-800" />,
                 title: 'Pilih Template & Variasi Foto',
-                desc: 'Tersedia 7 desain berbeda dari ATS-Friendly hingga Balanced Grid & Creative Tech. Aktifkan atau nonaktifkan foto kapan saja.',
+                desc: 'Tersedia 8 desain berbeda termasuk One-Page Compact ATS hingga Balanced Grid & Creative Tech. Aktifkan atau nonaktifkan foto kapan saja.',
               },
               {
                 step: '03',
@@ -264,7 +264,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 Koleksi Template
               </span>
               <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-                7 Template Profesional dengan Variasi Foto &amp; Tanpa Foto
+                8 Template Profesional dengan Variasi Foto &amp; Tanpa Foto
               </h2>
             </div>
             <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-1">

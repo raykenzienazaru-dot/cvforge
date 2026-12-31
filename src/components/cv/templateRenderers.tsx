@@ -62,18 +62,43 @@ function RichText({ text }: { text: string }) {
   );
 }
 
+function formatCompactLinkLabel(
+  url: string,
+  idx: number,
+  total: number,
+  linkKind?: 'proof' | 'project' | 'archive'
+): string {
+  const lower = url.toLowerCase();
+  if (linkKind === 'proof' || lower.includes('drive.google.com')) {
+    return total > 1 ? `Bukti ${idx + 1}` : 'Bukti';
+  }
+  if (lower.includes('github.com')) {
+    if (lower.includes('/tree/') || lower.includes('firmware')) return 'Firmware';
+    if (lower.includes('tab=repositories')) return 'Repositori';
+    return 'GitHub';
+  }
+  if (lower.includes('figma.com')) return 'Prototype';
+  if (lower.endsWith('.pdf')) return 'Proposal PDF';
+  if (lower.includes('#research')) return 'Arsip Riset';
+  return 'Live';
+}
+
 function RenderLinkList({
   rawLink,
   prefix,
   theme,
   templateId,
   compact = false,
+  inline = false,
+  linkKind,
 }: {
   rawLink?: string;
   prefix?: string;
   theme: TemplateTheme;
   templateId: CVSettings['templateId'];
   compact?: boolean;
+  inline?: boolean;
+  linkKind?: 'proof' | 'project' | 'archive';
 }) {
   const raw = cleanText(rawLink);
   if (!raw) return null;
@@ -84,6 +109,43 @@ function RenderLinkList({
   if (urls.length === 0) return null;
 
   const isTech = templateId === 'creative-technology';
+  const useCompactLabels = templateId === 'one-page-compact' || inline;
+
+  if (inline) {
+    return (
+      <span
+        style={{
+          display: 'inline-flex',
+          flexWrap: 'wrap',
+          alignItems: 'baseline',
+          gap: '4px',
+          fontSize: `${theme.smallSize - 0.2}px`,
+          lineHeight: 1.2,
+        }}
+      >
+        {urls.map((url, idx) => (
+          <React.Fragment key={`${url}-${idx}`}>
+            {idx > 0 && <span style={{ color: '#94a3b8' }}>·</span>}
+            <a
+              href={ensureHref(url)}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                color: '#1d4ed8',
+                textDecoration: 'underline',
+                fontWeight: 500,
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {useCompactLabels
+                ? formatCompactLinkLabel(url, idx, urls.length, linkKind)
+                : formatUrlDisplay(url)}
+            </a>
+          </React.Fragment>
+        ))}
+      </span>
+    );
+  }
 
   return (
     <div
@@ -119,10 +181,14 @@ function RenderLinkList({
             wordBreak: 'break-word',
           }}
         >
-          {templateId !== 'ats-friendly' && (
+          {templateId !== 'ats-friendly' && templateId !== 'one-page-compact' && (
             <ExternalLink size={9.5} style={{ flexShrink: 0, marginTop: '2.5px' }} />
           )}
-          <span>{formatUrlDisplay(url)}</span>
+          <span>
+            {useCompactLabels
+              ? formatCompactLinkLabel(url, idx, urls.length, linkKind)
+              : formatUrlDisplay(url)}
+          </span>
         </a>
       ))}
     </div>
@@ -385,6 +451,103 @@ export function renderHeaderForTemplate(
   const name = cleanText(p.fullName) || 'Nama Lengkap Anda';
   const jobTitle = cleanText(p.jobTitle);
   const templateId = settings.templateId;
+
+  if (templateId === 'one-page-compact') {
+    const location = cleanText(p.location);
+    const subtitleParts = [jobTitle, location].filter(Boolean);
+    const contacts = buildContactEntries(data, 10, '#1e293b').filter((c) =>
+      subtitleParts.length > 0 && location ? c.key !== 'location' : true
+    );
+    const hasPhoto = settings.showPhoto;
+    const mono = isMonochromeAccent(theme.accent);
+
+    return (
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: hasPhoto ? 'space-between' : 'center',
+          alignItems: 'center',
+          gap: '14px',
+          paddingBottom: '5px',
+          marginBottom: `${theme.sectionGap}px`,
+          textAlign: hasPhoto ? 'left' : 'center',
+        }}
+      >
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <h1
+            style={{
+              margin: 0,
+              fontFamily: theme.headingFont,
+              fontSize: `${theme.nameSize}px`,
+              fontWeight: 800,
+              color: mono ? '#000000' : '#0f172a',
+              lineHeight: 1.08,
+              letterSpacing: '0.02em',
+              textTransform: 'uppercase',
+            }}
+          >
+            {name}
+          </h1>
+          {subtitleParts.length > 0 && (
+            <div
+              style={{
+                marginTop: '2px',
+                fontSize: `${theme.roleSize}px`,
+                fontWeight: 500,
+                color: '#1e293b',
+              }}
+            >
+              {subtitleParts.join(' | ')}
+            </div>
+          )}
+          {contacts.length > 0 && (
+            <div
+              style={{
+                marginTop: '3px',
+                display: 'flex',
+                flexWrap: 'wrap',
+                justifyContent: hasPhoto ? 'flex-start' : 'center',
+                alignItems: 'center',
+                gap: '2px 10px',
+                fontSize: `${theme.smallSize}px`,
+                color: '#1e293b',
+                lineHeight: 1.25,
+              }}
+            >
+              {contacts.map((c) => {
+                const displayEntry: ContactEntry =
+                  c.key === 'linkedin'
+                    ? { ...c, label: c.label.replace(/^linkedin\.com\//i, '') }
+                    : c;
+                return (
+                  <span
+                    key={c.key}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '3.5px',
+                    }}
+                  >
+                    {c.icon}
+                    {renderContactContent(displayEntry)}
+                  </span>
+                );
+              })}
+            </div>
+          )}
+        </div>
+        <PhotoBox
+          photo={p.photo}
+          fullName={name}
+          showPhoto={settings.showPhoto}
+          theme={theme}
+          shape="rounded"
+          width={58}
+          height={68}
+        />
+      </div>
+    );
+  }
 
   if (templateId === 'ats-friendly') {
     const contacts = buildContactEntries(data, 11, '#334155');
@@ -868,6 +1031,26 @@ function SectionHeading({
 }) {
   const displayTitle = continuation ? `${title} (lanjutan)` : title;
 
+  if (templateId === 'one-page-compact') {
+    const lineColor = isMonochromeAccent(theme.accent) ? '#000000' : theme.accent;
+    return (
+      <div
+        style={{
+          fontFamily: theme.headingFont,
+          fontSize: `${theme.sectionTitleSize}px`,
+          fontWeight: 700,
+          color: lineColor,
+          borderBottom: `1.5px solid ${lineColor}`,
+          paddingBottom: '1px',
+          marginBottom: '3.5px',
+          letterSpacing: '0.01em',
+        }}
+      >
+        {displayTitle}
+      </div>
+    );
+  }
+
   if (templateId === 'ats-friendly') {
     return (
       <div
@@ -1098,6 +1281,15 @@ function SkillRowView({
 }) {
   if (tags.length === 0) return null;
 
+  if (templateId === 'one-page-compact') {
+    return (
+      <div style={{ marginBottom: '1.5px', fontSize: `${theme.bodySize}px`, color: '#1e293b', lineHeight: 1.24 }}>
+        <strong style={{ color: '#000000' }}>{label}: </strong>
+        <span>{tags.join(', ')}</span>
+      </div>
+    );
+  }
+
   if (templateId === 'ats-friendly') {
     return (
       <div style={{ marginBottom: '4px', fontSize: `${theme.bodySize}px`, color: '#1e293b' }}>
@@ -1275,6 +1467,36 @@ function buildWorkBlockItem(
   theme: TemplateTheme
 ): React.ReactNode {
   const workLocation = cleanText(item.location);
+
+  if (templateId === 'one-page-compact') {
+    const rightMeta = [cleanText(item.period), workLocation].filter(Boolean).join(' | ');
+    return (
+      <div>
+        <SplitHeaderRow
+          gap={8}
+          left={
+            <span style={{ fontWeight: 700, fontSize: `${theme.itemTitleSize}px`, color: '#000000' }}>
+              {cleanText(item.position) || cleanText(item.company)}
+              {cleanText(item.position) && cleanText(item.company) ? ` — ${cleanText(item.company)}` : ''}
+            </span>
+          }
+          right={
+            rightMeta ? (
+              <span style={{ fontSize: `${theme.smallSize}px`, color: '#334155' }}>
+                {rightMeta}
+              </span>
+            ) : undefined
+          }
+        />
+        {cleanText(item.description) && (
+          <div style={{ marginTop: '1px', color: '#1e293b', fontSize: `${theme.bodySize}px`, lineHeight: theme.lineHeight, ...justifiedProseStyle() }}>
+            <RichText text={cleanText(item.description)} />
+          </div>
+        )}
+        <BulletList items={item.achievements} theme={theme} />
+      </div>
+    );
+  }
 
   if (templateId === 'academic-research') {
     return (
@@ -1521,6 +1743,44 @@ function buildEducationBlockItem(
     .join(' – ');
   const gpaLabel = lang === 'en' ? 'GPA' : 'IPK';
 
+  if (templateId === 'one-page-compact') {
+    const rightMeta = [yearRange, cleanText(item.location)].filter(Boolean).join(' | ');
+    return (
+      <div>
+        <SplitHeaderRow
+          gap={8}
+          left={
+            <span style={{ fontSize: `${theme.itemTitleSize}px`, color: '#000000' }}>
+              <strong>{cleanText(item.institution)}</strong>
+              {cleanText(item.major) ? ` — ${cleanText(item.major)}` : ''}
+              {cleanText(item.gpa) ? ` (${gpaLabel}: ${cleanText(item.gpa)})` : ''}
+            </span>
+          }
+          right={
+            rightMeta ? (
+              <span style={{ fontSize: `${theme.smallSize}px`, color: '#334155' }}>
+                {rightMeta}
+              </span>
+            ) : undefined
+          }
+        />
+        {cleanText(item.description) && (
+          <div
+            style={{
+              marginTop: '1px',
+              color: '#334155',
+              fontSize: `${theme.bodySize}px`,
+              lineHeight: theme.lineHeight,
+              ...justifiedProseStyle(),
+            }}
+          >
+            <RichText text={cleanText(item.description)} />
+          </div>
+        )}
+      </div>
+    );
+  }
+
   if (templateId === 'academic-research') {
     return (
       <div style={{ display: 'flex', gap: '14px', alignItems: 'flex-start' }}>
@@ -1663,6 +1923,44 @@ function buildOrgBlockItem(
   templateId: CVSettings['templateId'],
   theme: TemplateTheme
 ): React.ReactNode {
+  if (templateId === 'one-page-compact') {
+    return (
+      <div>
+        <SplitHeaderRow
+          gap={8}
+          left={
+            <span style={{ fontSize: `${theme.itemTitleSize}px`, color: '#000000' }}>
+              <strong>{cleanText(item.role) || cleanText(item.organization)}</strong>
+              {cleanText(item.role) && cleanText(item.organization)
+                ? ` — ${cleanText(item.organization)}`
+                : ''}
+            </span>
+          }
+          right={
+            cleanText(item.period) ? (
+              <span style={{ fontSize: `${theme.smallSize}px`, color: '#334155' }}>
+                {cleanText(item.period)}
+              </span>
+            ) : undefined
+          }
+        />
+        {cleanText(item.description) && (
+          <div
+            style={{
+              marginTop: '0.5px',
+              color: '#334155',
+              fontSize: `${theme.bodySize - 0.2}px`,
+              lineHeight: theme.lineHeight,
+              ...justifiedProseStyle(),
+            }}
+          >
+            <RichText text={cleanText(item.description)} />
+          </div>
+        )}
+      </div>
+    );
+  }
+
   if (templateId === 'academic-research') {
     return (
       <div style={{ display: 'flex', gap: '14px', alignItems: 'flex-start' }}>
@@ -1745,11 +2043,113 @@ function buildProjectBlockItem(
   item: ProjectItem,
   templateId: CVSettings['templateId'],
   theme: TemplateTheme,
-  lang: CVHeadingLanguage
+  lang: CVHeadingLanguage,
+  compactSingleLine = false
 ): React.ReactNode {
   const techs = cleanStringList(item.technologies);
   const isTechTemplate = templateId === 'creative-technology';
   const outcomeLabel = lang === 'en' ? 'Outcome' : 'Hasil';
+
+  if (templateId === 'one-page-compact') {
+    const bodyLine = [cleanText(item.description), cleanText(item.outcome)]
+      .filter(Boolean)
+      .join(' — ');
+    if (compactSingleLine) {
+      return (
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'baseline',
+            gap: '5px',
+            paddingLeft: '6px',
+            fontSize: `${theme.bodySize}px`,
+            lineHeight: theme.lineHeight,
+            color: '#1e293b',
+          }}
+        >
+          <span style={{ flexShrink: 0, color: '#000000' }}>•</span>
+          <div style={{ flex: 1, minWidth: 0, textAlign: 'left', overflowWrap: 'anywhere' }}>
+            <strong style={{ color: '#000000' }}>{cleanText(item.name)}</strong>
+            {techs.length > 0 ? (
+              <span style={{ color: '#475569', fontSize: `${theme.smallSize}px` }}>
+                {` (${techs.join(', ')})`}
+              </span>
+            ) : null}
+            {bodyLine ? (
+              <>
+                {' — '}
+                <RichText text={bodyLine} />
+              </>
+            ) : null}
+            {cleanText(item.link) ? (
+              <>
+                {' · '}
+                <RenderLinkList
+                  rawLink={item.link}
+                  theme={theme}
+                  templateId={templateId}
+                  inline
+                  linkKind="project"
+                />
+              </>
+            ) : null}
+          </div>
+        </div>
+      );
+    }
+    return (
+      <div>
+        <SplitHeaderRow
+          gap={8}
+          left={
+            <span style={{ fontSize: `${theme.itemTitleSize}px`, color: '#000000' }}>
+              <strong>{cleanText(item.name)}</strong>
+              {cleanText(item.role) ? (
+                <span style={{ fontWeight: 500, color: '#334155' }}>
+                  {` · ${cleanText(item.role)}`}
+                </span>
+              ) : null}
+              {techs.length > 0 ? (
+                <span style={{ color: '#475569', fontSize: `${theme.smallSize}px`, fontWeight: 400 }}>
+                  {` | ${techs.join(', ')}`}
+                </span>
+              ) : null}
+            </span>
+          }
+          right={
+            cleanText(item.link) ? (
+              <RenderLinkList
+                rawLink={item.link}
+                theme={theme}
+                templateId={templateId}
+                inline
+                linkKind="project"
+              />
+            ) : undefined
+          }
+        />
+        {bodyLine && (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: '5px',
+              paddingLeft: '8px',
+              marginTop: '0.5px',
+              color: '#1e293b',
+              fontSize: `${theme.bodySize}px`,
+              lineHeight: theme.lineHeight,
+            }}
+          >
+            <span style={{ flexShrink: 0, color: '#000000' }}>•</span>
+            <span style={{ flex: 1, minWidth: 0, ...justifiedProseStyle() }}>
+              <RichText text={bodyLine} />
+            </span>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div
@@ -1849,6 +2249,47 @@ function buildAchievementBlockItem(
   theme: TemplateTheme,
   compact = false
 ): React.ReactNode {
+  if (templateId === 'one-page-compact') {
+    return (
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'baseline',
+          gap: '5px',
+          paddingLeft: '6px',
+          fontSize: `${theme.bodySize}px`,
+          lineHeight: theme.lineHeight,
+          color: '#1e293b',
+        }}
+      >
+        <span style={{ flexShrink: 0, color: '#000000' }}>•</span>
+        <div style={{ flex: 1, minWidth: 0, textAlign: 'left', overflowWrap: 'anywhere' }}>
+          <strong style={{ color: '#0f172a' }}>{cleanText(item.title)}</strong>
+          {cleanText(item.issuer) ? ` — ${cleanText(item.issuer)}` : ''}
+          {cleanText(item.year) ? ` (${cleanText(item.year)})` : ''}
+          {cleanText(item.description) ? (
+            <>
+              {' · '}
+              <RichText text={cleanText(item.description)} />
+            </>
+          ) : null}
+          {cleanText(item.link) ? (
+            <>
+              {' · '}
+              <RenderLinkList
+                rawLink={item.link}
+                theme={theme}
+                templateId={templateId}
+                inline
+                linkKind="proof"
+              />
+            </>
+          ) : null}
+        </div>
+      </div>
+    );
+  }
+
   if (templateId === 'academic-research') {
     return (
       <div style={{ display: 'flex', gap: '14px', alignItems: 'flex-start' }}>
@@ -1951,6 +2392,50 @@ function buildAdditionalBlockItem(
   templateId: CVSettings['templateId'],
   theme: TemplateTheme
 ): React.ReactNode {
+  if (templateId === 'one-page-compact') {
+    return (
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'baseline',
+          gap: '5px',
+          paddingLeft: '6px',
+          fontSize: `${theme.bodySize}px`,
+          lineHeight: theme.lineHeight,
+          color: '#1e293b',
+        }}
+      >
+        <span style={{ flexShrink: 0, color: '#000000' }}>•</span>
+        <div style={{ flex: 1, minWidth: 0, textAlign: 'left', overflowWrap: 'anywhere' }}>
+          {cleanText(item.category) ? (
+            <strong style={{ color: '#000000' }}>{cleanText(item.category)}: </strong>
+          ) : null}
+          <strong style={{ color: '#0f172a' }}>{cleanText(item.title)}</strong>
+          {cleanText(item.organizer) ? ` — ${cleanText(item.organizer)}` : ''}
+          {cleanText(item.period) ? ` (${cleanText(item.period)})` : ''}
+          {cleanText(item.description) ? (
+            <>
+              {' — '}
+              <RichText text={cleanText(item.description)} />
+            </>
+          ) : null}
+          {cleanText(item.link) ? (
+            <>
+              {' · '}
+              <RenderLinkList
+                rawLink={item.link}
+                theme={theme}
+                templateId={templateId}
+                inline
+                linkKind="archive"
+              />
+            </>
+          ) : null}
+        </div>
+      </div>
+    );
+  }
+
   if (templateId === 'academic-research') {
     return (
       <div style={{ display: 'flex', gap: '14px', alignItems: 'flex-start' }}>
@@ -2276,12 +2761,26 @@ export function buildSectionBlocks(
     } else if (section === 'projects') {
       const list = getActiveProjects(data.projects);
       list.forEach((item, idx) => {
-        const content = buildProjectBlockItem(item, templateId, theme, lang);
+        const compactSingleLine =
+          templateId === 'one-page-compact' && list.length > 6 && idx >= 5;
+        const content = buildProjectBlockItem(
+          item,
+          templateId,
+          theme,
+          lang,
+          compactSingleLine
+        );
         blocks.push({
           id: `proj-${item.id}-${idx}`,
           section: 'projects',
           node: (
-            <div style={{ paddingTop: `${idx === 0 ? topMargin : theme.itemGap}px` }}>
+            <div
+              style={{
+                paddingTop: `${
+                  idx === 0 ? topMargin : compactSingleLine ? 1 : theme.itemGap
+                }px`,
+              }}
+            >
               {idx === 0 && (
                 <SectionHeading title={title} templateId={templateId} theme={theme} compact={compact} />
               )}
@@ -2327,7 +2826,7 @@ export function buildSectionBlocks(
           id: `skills-${row.key}`,
           section: 'skills',
           node: (
-            <div style={{ paddingTop: `${idx === 0 ? topMargin : 3}px` }}>
+            <div style={{ paddingTop: `${idx === 0 ? topMargin : templateId === 'one-page-compact' ? 1.5 : 3}px` }}>
               {idx === 0 && (
                 <SectionHeading title={title} templateId={templateId} theme={theme} compact={compact} />
               )}
@@ -2364,7 +2863,13 @@ export function buildSectionBlocks(
           id: `ach-${item.id}-${idx}`,
           section: 'achievements',
           node: (
-            <div style={{ paddingTop: `${idx === 0 ? topMargin : theme.itemGap - 1}px` }}>
+            <div
+              style={{
+                paddingTop: `${
+                  idx === 0 ? topMargin : templateId === 'one-page-compact' ? 1.2 : theme.itemGap - 1
+                }px`,
+              }}
+            >
               {idx === 0 && (
                 <SectionHeading title={title} templateId={templateId} theme={theme} compact={compact} />
               )}
@@ -2401,7 +2906,13 @@ export function buildSectionBlocks(
           id: `add-${item.id}-${idx}`,
           section: 'additionalExperience',
           node: (
-            <div style={{ paddingTop: `${idx === 0 ? topMargin : theme.itemGap - 1}px` }}>
+            <div
+              style={{
+                paddingTop: `${
+                  idx === 0 ? topMargin : templateId === 'one-page-compact' ? 1.2 : theme.itemGap - 1
+                }px`,
+              }}
+            >
               {idx === 0 && (
                 <SectionHeading title={title} templateId={templateId} theme={theme} compact={compact} />
               )}

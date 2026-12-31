@@ -189,7 +189,7 @@ export const A4DocumentRenderer: React.FC<A4DocumentRendererProps> = ({
       }
     }
 
-    const safeBottomMargin = 32;
+    const safeBottomMargin = settings.templateId === 'one-page-compact' ? 8 : 32;
     const basePageContentH = A4_HEIGHT_PX - theme.pagePadY * 2 - safeBottomMargin;
 
     let next: PageAssignment;

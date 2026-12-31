@@ -96,8 +96,65 @@ export function buildTemplateTheme(settings: CVSettings): TemplateTheme {
     },
   } as const;
 
-  const sizes = sizeMap[settings.fontSize] ?? sizeMap.standard;
-  const spaces = spacingMap[settings.sectionSpacing] ?? spacingMap.normal;
+  const isOnePageCompact = settings.templateId === 'one-page-compact';
+
+  const compactTemplateSizeMap = {
+    compact: {
+      bodySize: 8.55,
+      smallSize: 7.95,
+      sectionTitleSize: 10.4,
+      itemTitleSize: 8.85,
+      nameSize: 20.5,
+      roleSize: 9.4,
+      lineHeight: 1.18,
+    },
+    standard: {
+      bodySize: 9.4,
+      smallSize: 8.7,
+      sectionTitleSize: 11.4,
+      itemTitleSize: 9.8,
+      nameSize: 23,
+      roleSize: 10.4,
+      lineHeight: 1.25,
+    },
+    large: {
+      bodySize: 10.2,
+      smallSize: 9.4,
+      sectionTitleSize: 12.2,
+      itemTitleSize: 10.6,
+      nameSize: 24.5,
+      roleSize: 11,
+      lineHeight: 1.3,
+    },
+  } as const;
+
+  const compactTemplateSpacingMap = {
+    tight: {
+      pagePadX: 26,
+      pagePadY: 16,
+      sectionGap: 5,
+      itemGap: 1.2,
+    },
+    normal: {
+      pagePadX: 30,
+      pagePadY: 22,
+      sectionGap: 8,
+      itemGap: 3,
+    },
+    relaxed: {
+      pagePadX: 34,
+      pagePadY: 26,
+      sectionGap: 10,
+      itemGap: 4.5,
+    },
+  } as const;
+
+  const sizes = isOnePageCompact
+    ? compactTemplateSizeMap[settings.fontSize] ?? compactTemplateSizeMap.standard
+    : sizeMap[settings.fontSize] ?? sizeMap.standard;
+  const spaces = isOnePageCompact
+    ? compactTemplateSpacingMap[settings.sectionSpacing] ?? compactTemplateSpacingMap.normal
+    : spacingMap[settings.sectionSpacing] ?? spacingMap.normal;
 
   return {
     accent: settings.accentColor || '#1e3a8a',

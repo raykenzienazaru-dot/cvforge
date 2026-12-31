@@ -84,6 +84,18 @@ export const TEMPLATES_META: TemplateMetadata[] = [
     supportsSidebar: false,
   },
   {
+    id: 'one-page-compact',
+    name: 'One-Page Compact ATS',
+    category: 'ATS',
+    tagline: 'Padat & terstruktur untuk 1 halaman A4 penuh',
+    description:
+      'Tata letak presisi tinggi dengan header terpusat, garis pemisah tegas, skill sebaris, dan tautan biru ringkas agar seluruh proyek serta prestasi muat dalam 1 halaman.',
+    recommendedFor: ['Tech & Robotics', 'Fresh Graduate', 'Pelajar & Mahasiswa'],
+    defaultAccent: '#000000',
+    defaultFont: 'inter',
+    supportsSidebar: false,
+  },
+  {
     id: 'executive-professional',
     name: 'Executive Professional',
     category: 'Executive',

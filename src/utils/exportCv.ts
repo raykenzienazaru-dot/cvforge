@@ -124,6 +124,35 @@ export async function downloadMultiPagePdf(
       pdf.addPage('a4', 'portrait');
     }
     pdf.addImage(dataUrl, 'PNG', 0, 0, 210, 297, undefined, 'FAST');
+
+    // Overlay clickable link annotations so every web/Drive/mailto link works inside the exported PDF
+    const pageRect = elements[i].getBoundingClientRect();
+    if (pageRect.width > 0 && pageRect.height > 0) {
+      const anchors = elements[i].querySelectorAll<HTMLAnchorElement>('a[href]');
+      anchors.forEach((anchor) => {
+        const href = anchor.getAttribute('href') || anchor.href;
+        if (
+          !href ||
+          (!href.startsWith('http://') &&
+            !href.startsWith('https://') &&
+            !href.startsWith('mailto:'))
+        ) {
+          return;
+        }
+        const rects = anchor.getClientRects();
+        for (let rIdx = 0; rIdx < rects.length; rIdx++) {
+          const r = rects[rIdx];
+          if (r.width <= 0 || r.height <= 0) continue;
+          const x = ((r.left - pageRect.left) / pageRect.width) * 210;
+          const y = ((r.top - pageRect.top) / pageRect.height) * 297;
+          const w = (r.width / pageRect.width) * 210;
+          const h = (r.height / pageRect.height) * 297;
+          if (x >= 0 && y >= 0 && x + w <= 210.5 && y + h <= 297.5) {
+            pdf.link(x, y, w, h, { url: href });
+          }
+        }
+      });
+    }
   }
 
   pdf.save(`${options.fileName}.pdf`);

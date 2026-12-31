@@ -1,6 +1,7 @@
 export type TemplateId =
   | 'modern-professional'
   | 'ats-friendly'
+  | 'one-page-compact'
   | 'executive-professional'
   | 'modern-two-column'
   | 'balanced-two-column'
