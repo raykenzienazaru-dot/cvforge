@@ -83,6 +83,7 @@ export const additionalExperienceItemSchema = z.object({
   organizer: z.string(),
   period: z.string(),
   description: z.string(),
+  link: z.string().optional(),
 });
 
 export const cvDataSchema = z.object({

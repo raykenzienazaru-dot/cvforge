@@ -91,11 +91,12 @@ function RenderLinkList({
         marginTop: '2.5px',
         display: 'flex',
         flexWrap: 'wrap',
-        alignItems: 'center',
+        alignItems: 'flex-start',
         gap: '3px 10px',
         fontSize: `${compact ? theme.smallSize - 0.8 : theme.smallSize - 0.3}px`,
         fontFamily: isTech ? theme.monoFont : theme.bodyFont,
         lineHeight: 1.35,
+        textAlign: 'left',
       }}
     >
       {prefix && (
@@ -109,18 +110,68 @@ function RenderLinkList({
           rel="noopener noreferrer"
           style={{
             display: 'inline-flex',
-            alignItems: 'center',
+            alignItems: 'flex-start',
             gap: '3px',
             color: '#1d4ed8',
             textDecoration: 'underline',
+            textAlign: 'left',
             overflowWrap: 'anywhere',
             wordBreak: 'break-word',
           }}
         >
-          {templateId !== 'ats-friendly' && <ExternalLink size={9.5} style={{ flexShrink: 0 }} />}
+          {templateId !== 'ats-friendly' && (
+            <ExternalLink size={9.5} style={{ flexShrink: 0, marginTop: '2.5px' }} />
+          )}
           <span>{formatUrlDisplay(url)}</span>
         </a>
       ))}
+    </div>
+  );
+}
+
+function justifiedProseStyle(compact = false): React.CSSProperties {
+  return {
+    textAlign: compact ? 'left' : 'justify',
+    overflowWrap: 'anywhere',
+  };
+}
+
+function SplitHeaderRow({
+  left,
+  right,
+  gap = 12,
+  marginTop,
+  alignItems = 'flex-start',
+}: {
+  left: React.ReactNode;
+  right?: React.ReactNode;
+  gap?: number;
+  marginTop?: string;
+  alignItems?: 'flex-start' | 'center' | 'baseline';
+}) {
+  return (
+    <div
+      style={{
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems,
+        gap: `${gap}px`,
+        flexWrap: 'nowrap',
+        marginTop,
+      }}
+    >
+      <div style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>{left}</div>
+      {right ? (
+        <div
+          style={{
+            flexShrink: 0,
+            whiteSpace: 'nowrap',
+            textAlign: 'right',
+          }}
+        >
+          {right}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -1001,7 +1052,7 @@ function BulletList({
             }}
           >
             <span style={{ color: '#64748b', flexShrink: 0 }}>–</span>
-            <span>
+            <span style={{ flex: 1, minWidth: 0, textAlign: 'justify', overflowWrap: 'anywhere' }}>
               <RichText text={line} />
             </span>
           </div>
@@ -1018,6 +1069,7 @@ function BulletList({
         color: '#334155',
         fontSize: `${theme.bodySize - 0.3}px`,
         lineHeight: theme.lineHeight,
+        textAlign: 'justify',
       }}
     >
       {cleaned.map((line, i) => (
@@ -1245,7 +1297,7 @@ function buildWorkBlockItem(
             {cleanText(item.company) ? ` — ${cleanText(item.company)}` : ''}
           </div>
           {cleanText(item.description) && (
-            <div style={{ marginTop: '3px', color: '#334155', fontSize: `${theme.bodySize}px` }}>
+            <div style={{ marginTop: '3px', color: '#334155', fontSize: `${theme.bodySize}px`, ...justifiedProseStyle() }}>
               <RichText text={cleanText(item.description)} />
             </div>
           )}
@@ -1258,48 +1310,37 @@ function buildWorkBlockItem(
   if (templateId === 'ats-friendly') {
     return (
       <div>
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'baseline',
-            gap: '10px',
-          }}
-        >
-          <div style={{ fontWeight: 700, fontSize: `${theme.itemTitleSize}px`, color: '#0f172a' }}>
-            {cleanText(item.company) || cleanText(item.position)}
-          </div>
-          {workLocation && (
-            <span style={{ fontSize: `${theme.smallSize}px`, color: '#334155', whiteSpace: 'nowrap' }}>
-              {workLocation}
+        <SplitHeaderRow
+          gap={10}
+          left={
+            <span style={{ fontWeight: 700, fontSize: `${theme.itemTitleSize}px`, color: '#0f172a' }}>
+              {cleanText(item.company) || cleanText(item.position)}
             </span>
-          )}
-        </div>
-        {(cleanText(item.position) || cleanText(item.period)) && (
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'baseline',
-              gap: '10px',
-            }}
-          >
-            <span style={{ fontSize: `${theme.bodySize}px`, color: '#1e293b', fontWeight: 500 }}>
-              {cleanText(item.company) ? cleanText(item.position) : ''}
-            </span>
-            {cleanText(item.period) && (
-              <span
-                style={{
-                  fontSize: `${theme.smallSize}px`,
-                  fontStyle: 'italic',
-                  color: '#475569',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                {cleanText(item.period)}
+          }
+          right={
+            workLocation ? (
+              <span style={{ fontSize: `${theme.smallSize}px`, color: '#334155' }}>
+                {workLocation}
               </span>
-            )}
-          </div>
+            ) : undefined
+          }
+        />
+        {(cleanText(item.position) || cleanText(item.period)) && (
+          <SplitHeaderRow
+            gap={10}
+            left={
+              <span style={{ fontSize: `${theme.bodySize}px`, color: '#1e293b', fontWeight: 500 }}>
+                {cleanText(item.company) ? cleanText(item.position) : ''}
+              </span>
+            }
+            right={
+              cleanText(item.period) ? (
+                <span style={{ fontSize: `${theme.smallSize}px`, fontStyle: 'italic', color: '#475569' }}>
+                  {cleanText(item.period)}
+                </span>
+              ) : undefined
+            }
+          />
         )}
         {cleanText(item.description) && (
           <div
@@ -1307,7 +1348,7 @@ function buildWorkBlockItem(
               marginTop: '3px',
               color: '#334155',
               fontSize: `${theme.bodySize}px`,
-              overflowWrap: 'anywhere',
+              ...justifiedProseStyle(),
             }}
           >
             <RichText text={cleanText(item.description)} />
@@ -1321,55 +1362,37 @@ function buildWorkBlockItem(
   if (templateId === 'executive-professional') {
     return (
       <div>
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'baseline',
-            gap: '10px',
-          }}
-        >
-          <span style={{ fontWeight: 700, fontSize: `${theme.itemTitleSize}px`, color: '#0f172a' }}>
-            {cleanText(item.position) || cleanText(item.company)}
-          </span>
-          {cleanText(item.period) && (
-            <span
-              style={{
-                fontWeight: 700,
-                fontSize: `${theme.smallSize}px`,
-                color: '#0f172a',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {cleanText(item.period)}
+        <SplitHeaderRow
+          gap={10}
+          left={
+            <span style={{ fontWeight: 700, fontSize: `${theme.itemTitleSize}px`, color: '#0f172a' }}>
+              {cleanText(item.position) || cleanText(item.company)}
             </span>
-          )}
-        </div>
-        {(cleanText(item.company) || workLocation) && (
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'baseline',
-              gap: '10px',
-            }}
-          >
-            <span style={{ fontStyle: 'italic', fontSize: `${theme.bodySize}px`, color: '#334155' }}>
-              {cleanText(item.position) ? cleanText(item.company) : ''}
-            </span>
-            {workLocation && (
-              <span
-                style={{
-                  fontStyle: 'italic',
-                  fontSize: `${theme.smallSize}px`,
-                  color: '#475569',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                {workLocation}
+          }
+          right={
+            cleanText(item.period) ? (
+              <span style={{ fontWeight: 700, fontSize: `${theme.smallSize}px`, color: '#0f172a' }}>
+                {cleanText(item.period)}
               </span>
-            )}
-          </div>
+            ) : undefined
+          }
+        />
+        {(cleanText(item.company) || workLocation) && (
+          <SplitHeaderRow
+            gap={10}
+            left={
+              <span style={{ fontStyle: 'italic', fontSize: `${theme.bodySize}px`, color: '#334155' }}>
+                {cleanText(item.position) ? cleanText(item.company) : ''}
+              </span>
+            }
+            right={
+              workLocation ? (
+                <span style={{ fontStyle: 'italic', fontSize: `${theme.smallSize}px`, color: '#475569' }}>
+                  {workLocation}
+                </span>
+              ) : undefined
+            }
+          />
         )}
         {cleanText(item.description) && (
           <div
@@ -1377,7 +1400,7 @@ function buildWorkBlockItem(
               marginTop: '3px',
               color: '#334155',
               fontSize: `${theme.bodySize}px`,
-              overflowWrap: 'anywhere',
+              ...justifiedProseStyle(),
             }}
           >
             <RichText text={cleanText(item.description)} />
@@ -1418,7 +1441,7 @@ function buildWorkBlockItem(
               marginTop: '3px',
               color: '#334155',
               fontSize: `${theme.bodySize}px`,
-              overflowWrap: 'anywhere',
+              ...justifiedProseStyle(),
             }}
           >
             <RichText text={cleanText(item.description)} />
@@ -1431,53 +1454,51 @@ function buildWorkBlockItem(
 
   return (
     <div>
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'baseline',
-          gap: '10px',
-          flexWrap: 'wrap',
-        }}
-      >
-        <div style={{ minWidth: 0 }}>
-          <span
-            style={{
-              fontWeight: 700,
-              fontSize: `${theme.itemTitleSize}px`,
-              color: '#0f172a',
-            }}
-          >
-            {cleanText(item.position) || cleanText(item.company)}
-          </span>
-          {cleanText(item.position) && cleanText(item.company) && (
-            <span style={{ color: theme.accent, fontWeight: 600, fontSize: `${theme.bodySize}px` }}>
-              {' · '}
-              {cleanText(item.company)}
+      <SplitHeaderRow
+        gap={12}
+        left={
+          <>
+            <span
+              style={{
+                fontWeight: 700,
+                fontSize: `${theme.itemTitleSize}px`,
+                color: '#0f172a',
+              }}
+            >
+              {cleanText(item.position) || cleanText(item.company)}
             </span>
-          )}
-        </div>
-        {(cleanText(item.period) || workLocation) && (
-          <span
-            style={{
-              fontSize: `${theme.smallSize}px`,
-              fontWeight: 600,
-              color: '#64748b',
-              fontFamily: templateId === 'creative-technology' ? theme.monoFont : theme.bodyFont,
-              whiteSpace: 'nowrap',
-            }}
-          >
-            {[cleanText(item.period), workLocation].filter(Boolean).join(' · ')}
-          </span>
-        )}
-      </div>
+            {cleanText(item.position) && cleanText(item.company) && (
+              <span style={{ color: theme.accent, fontWeight: 600, fontSize: `${theme.bodySize}px` }}>
+                {' · '}
+                {cleanText(item.company)}
+              </span>
+            )}
+          </>
+        }
+        right={
+          cleanText(item.period) || workLocation ? (
+            <span
+              style={{
+                fontSize: `${theme.smallSize}px`,
+                fontWeight: 600,
+                color: '#64748b',
+                fontFamily: templateId === 'creative-technology' ? theme.monoFont : theme.bodyFont,
+                display: 'inline-block',
+                paddingTop: '1px',
+              }}
+            >
+              {[cleanText(item.period), workLocation].filter(Boolean).join(' · ')}
+            </span>
+          ) : undefined
+        }
+      />
       {cleanText(item.description) && (
         <div
           style={{
             marginTop: '3px',
             color: '#334155',
             fontSize: `${theme.bodySize}px`,
-            overflowWrap: 'anywhere',
+            ...justifiedProseStyle(),
           }}
         >
           <RichText text={cleanText(item.description)} />
@@ -1527,7 +1548,7 @@ function buildEducationBlockItem(
             </div>
           )}
           {cleanText(item.description) && (
-            <div style={{ marginTop: '3px', color: '#334155', fontSize: `${theme.bodySize}px` }}>
+            <div style={{ marginTop: '3px', color: '#334155', fontSize: `${theme.bodySize}px`, ...justifiedProseStyle() }}>
               {cleanText(item.description)}
             </div>
           )}
@@ -1562,71 +1583,74 @@ function buildEducationBlockItem(
 
   return (
     <div>
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'baseline',
-          gap: '10px',
-          flexWrap: 'wrap',
-        }}
-      >
-        <div style={{ minWidth: 0 }}>
-          <span style={{ fontWeight: 700, fontSize: `${theme.itemTitleSize}px`, color: '#0f172a' }}>
-            {cleanText(item.institution)}
-          </span>
-          {cleanText(item.location) && (
-            <span style={{ color: '#64748b', fontSize: `${theme.smallSize}px` }}>
-              {' · '}
-              {cleanText(item.location)}
+      <SplitHeaderRow
+        gap={12}
+        left={
+          <>
+            <span style={{ fontWeight: 700, fontSize: `${theme.itemTitleSize}px`, color: '#0f172a' }}>
+              {cleanText(item.institution)}
             </span>
-          )}
-        </div>
-        {yearRange && (
-          <span
-            style={{
-              fontSize: `${theme.smallSize}px`,
-              fontWeight: 600,
-              color: '#64748b',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            {yearRange}
-          </span>
-        )}
-      </div>
-      {(cleanText(item.major) || cleanText(item.gpa)) && (
-        <div
-          style={{
-            marginTop: '2px',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: '8px',
-            flexWrap: 'wrap',
-          }}
-        >
-          <span style={{ color: theme.accent, fontWeight: 600, fontSize: `${theme.bodySize}px` }}>
-            {cleanText(item.major)}
-          </span>
-          {cleanText(item.gpa) && (
+            {cleanText(item.location) && (
+              <span style={{ color: '#64748b', fontSize: `${theme.smallSize}px` }}>
+                {' · '}
+                {cleanText(item.location)}
+              </span>
+            )}
+          </>
+        }
+        right={
+          yearRange ? (
             <span
               style={{
                 fontSize: `${theme.smallSize}px`,
                 fontWeight: 600,
-                color: templateId === 'ats-friendly' ? '#0f172a' : theme.accent,
-                backgroundColor: templateId === 'ats-friendly' ? 'transparent' : theme.accentSoft,
-                padding: templateId === 'ats-friendly' ? '0' : '1px 7px',
-                borderRadius: '9999px',
+                color: '#64748b',
+                display: 'inline-block',
+                paddingTop: '1px',
               }}
             >
-              {gpaLabel}: {cleanText(item.gpa)}
+              {yearRange}
             </span>
-          )}
-        </div>
+          ) : undefined
+        }
+      />
+      {(cleanText(item.major) || cleanText(item.gpa)) && (
+        <SplitHeaderRow
+          gap={12}
+          marginTop="2px"
+          alignItems="center"
+          left={
+            <span style={{ color: theme.accent, fontWeight: 600, fontSize: `${theme.bodySize}px` }}>
+              {cleanText(item.major)}
+            </span>
+          }
+          right={
+            cleanText(item.gpa) ? (
+              <span
+                style={{
+                  fontSize: `${theme.smallSize}px`,
+                  fontWeight: 600,
+                  color: templateId === 'ats-friendly' ? '#0f172a' : theme.accent,
+                  backgroundColor: templateId === 'ats-friendly' ? 'transparent' : theme.accentSoft,
+                  padding: templateId === 'ats-friendly' ? '0' : '1px 7px',
+                  borderRadius: '9999px',
+                }}
+              >
+                {gpaLabel}: {cleanText(item.gpa)}
+              </span>
+            ) : undefined
+          }
+        />
       )}
       {cleanText(item.description) && (
-        <div style={{ marginTop: '3px', color: '#334155', fontSize: `${theme.bodySize}px` }}>
+        <div
+          style={{
+            marginTop: '3px',
+            color: '#334155',
+            fontSize: `${theme.bodySize}px`,
+            ...justifiedProseStyle(),
+          }}
+        >
           {cleanText(item.description)}
         </div>
       )}
@@ -1659,7 +1683,7 @@ function buildOrgBlockItem(
             {cleanText(item.organization) ? ` — ${cleanText(item.organization)}` : ''}
           </div>
           {cleanText(item.description) && (
-            <div style={{ marginTop: '3px', color: '#334155', fontSize: `${theme.bodySize}px` }}>
+            <div style={{ marginTop: '3px', color: '#334155', fontSize: `${theme.bodySize}px`, ...justifiedProseStyle() }}>
               {cleanText(item.description)}
             </div>
           )}
@@ -1670,34 +1694,46 @@ function buildOrgBlockItem(
 
   return (
     <div>
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'baseline',
-          gap: '10px',
-          flexWrap: 'wrap',
-        }}
-      >
-        <div>
-          <span style={{ fontWeight: 700, fontSize: `${theme.itemTitleSize}px`, color: '#0f172a' }}>
-            {cleanText(item.role) || cleanText(item.organization)}
-          </span>
-          {cleanText(item.role) && cleanText(item.organization) && (
-            <span style={{ color: theme.accent, fontWeight: 600, fontSize: `${theme.bodySize}px` }}>
-              {' · '}
-              {cleanText(item.organization)}
+      <SplitHeaderRow
+        gap={12}
+        left={
+          <>
+            <span style={{ fontWeight: 700, fontSize: `${theme.itemTitleSize}px`, color: '#0f172a' }}>
+              {cleanText(item.role) || cleanText(item.organization)}
             </span>
-          )}
-        </div>
-        {cleanText(item.period) && (
-          <span style={{ fontSize: `${theme.smallSize}px`, fontWeight: 600, color: '#64748b' }}>
-            {cleanText(item.period)}
-          </span>
-        )}
-      </div>
+            {cleanText(item.role) && cleanText(item.organization) && (
+              <span style={{ color: theme.accent, fontWeight: 600, fontSize: `${theme.bodySize}px` }}>
+                {' · '}
+                {cleanText(item.organization)}
+              </span>
+            )}
+          </>
+        }
+        right={
+          cleanText(item.period) ? (
+            <span
+              style={{
+                fontSize: `${theme.smallSize}px`,
+                fontWeight: 600,
+                color: '#64748b',
+                display: 'inline-block',
+                paddingTop: '1px',
+              }}
+            >
+              {cleanText(item.period)}
+            </span>
+          ) : undefined
+        }
+      />
       {cleanText(item.description) && (
-        <div style={{ marginTop: '3px', color: '#334155', fontSize: `${theme.bodySize}px` }}>
+        <div
+          style={{
+            marginTop: '3px',
+            color: '#334155',
+            fontSize: `${theme.bodySize}px`,
+            ...justifiedProseStyle(),
+          }}
+        >
           {cleanText(item.description)}
         </div>
       )}
@@ -1731,34 +1767,43 @@ function buildProjectBlockItem(
           : undefined
       }
     >
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'baseline',
-          gap: '10px',
-          flexWrap: 'wrap',
-        }}
-      >
-        <div style={{ minWidth: 0 }}>
-          <span style={{ fontWeight: 700, fontSize: `${theme.itemTitleSize}px`, color: '#0f172a' }}>
-            {cleanText(item.name)}
-          </span>
-          {cleanText(item.role) && (
-            <span style={{ color: theme.accent, fontWeight: 600, fontSize: `${theme.smallSize}px` }}>
-              {' · '}
-              {cleanText(item.role)}
+      <SplitHeaderRow
+        gap={10}
+        left={
+          <>
+            <span style={{ fontWeight: 700, fontSize: `${theme.itemTitleSize}px`, color: '#0f172a' }}>
+              {cleanText(item.name)}
             </span>
-          )}
-        </div>
-      </div>
+            {cleanText(item.role) && (
+              <span style={{ color: theme.accent, fontWeight: 600, fontSize: `${theme.smallSize}px` }}>
+                {' · '}
+                {cleanText(item.role)}
+              </span>
+            )}
+          </>
+        }
+      />
       {cleanText(item.description) && (
-        <div style={{ marginTop: '3px', color: '#334155', fontSize: `${theme.bodySize}px` }}>
+        <div
+          style={{
+            marginTop: '3px',
+            color: '#334155',
+            fontSize: `${theme.bodySize}px`,
+            ...justifiedProseStyle(),
+          }}
+        >
           <RichText text={cleanText(item.description)} />
         </div>
       )}
       {cleanText(item.outcome) && (
-        <div style={{ marginTop: '3px', color: '#1e293b', fontSize: `${theme.bodySize - 0.2}px` }}>
+        <div
+          style={{
+            marginTop: '3px',
+            color: '#1e293b',
+            fontSize: `${theme.bodySize - 0.2}px`,
+            ...justifiedProseStyle(),
+          }}
+        >
           <strong>{outcomeLabel}: </strong>
           <RichText text={cleanText(item.outcome)} />
         </div>
@@ -1824,7 +1869,7 @@ function buildAchievementBlockItem(
             {cleanText(item.issuer) ? ` — ${cleanText(item.issuer)}` : ''}
           </div>
           {cleanText(item.description) && (
-            <div style={{ marginTop: '2px', color: '#334155', fontSize: `${theme.bodySize}px` }}>
+            <div style={{ marginTop: '2px', color: '#334155', fontSize: `${theme.bodySize}px`, ...justifiedProseStyle() }}>
               <RichText text={cleanText(item.description)} />
             </div>
           )}
@@ -1841,44 +1886,50 @@ function buildAchievementBlockItem(
 
   return (
     <div>
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'baseline',
-          gap: '8px',
-          flexWrap: 'wrap',
-        }}
-      >
-        <div style={{ minWidth: 0 }}>
-          <span
-            style={{
-              fontWeight: 700,
-              fontSize: `${compact ? theme.itemTitleSize - 0.6 : theme.itemTitleSize}px`,
-              color: '#0f172a',
-            }}
-          >
-            {cleanText(item.title)}
-          </span>
-          {cleanText(item.issuer) && (
-            <span style={{ color: theme.accent, fontWeight: 500, fontSize: `${theme.smallSize}px` }}>
-              {' · '}
-              {cleanText(item.issuer)}
+      <SplitHeaderRow
+        gap={12}
+        left={
+          <>
+            <span
+              style={{
+                fontWeight: 700,
+                fontSize: `${compact ? theme.itemTitleSize - 0.6 : theme.itemTitleSize}px`,
+                color: '#0f172a',
+              }}
+            >
+              {cleanText(item.title)}
             </span>
-          )}
-        </div>
-        {cleanText(item.year) && (
-          <span style={{ fontSize: `${theme.smallSize}px`, fontWeight: 600, color: '#64748b' }}>
-            {cleanText(item.year)}
-          </span>
-        )}
-      </div>
+            {cleanText(item.issuer) && (
+              <span style={{ color: theme.accent, fontWeight: 500, fontSize: `${theme.smallSize}px` }}>
+                {' · '}
+                {cleanText(item.issuer)}
+              </span>
+            )}
+          </>
+        }
+        right={
+          cleanText(item.year) ? (
+            <span
+              style={{
+                fontSize: `${theme.smallSize}px`,
+                fontWeight: 600,
+                color: '#64748b',
+                display: 'inline-block',
+                paddingTop: '1px',
+              }}
+            >
+              {cleanText(item.year)}
+            </span>
+          ) : undefined
+        }
+      />
       {cleanText(item.description) && (
         <div
           style={{
             marginTop: '2px',
             color: '#334155',
             fontSize: `${compact ? theme.smallSize : theme.bodySize}px`,
+            ...justifiedProseStyle(compact),
           }}
         >
           <RichText text={cleanText(item.description)} />
@@ -1921,10 +1972,16 @@ function buildAdditionalBlockItem(
             {cleanText(item.organizer) ? ` — ${cleanText(item.organizer)}` : ''}
           </div>
           {cleanText(item.description) && (
-            <div style={{ marginTop: '2px', color: '#334155', fontSize: `${theme.bodySize}px` }}>
-              {cleanText(item.description)}
+            <div style={{ marginTop: '2px', color: '#334155', fontSize: `${theme.bodySize}px`, ...justifiedProseStyle() }}>
+              <RichText text={cleanText(item.description)} />
             </div>
           )}
+          <RenderLinkList
+            rawLink={item.link}
+            prefix="Tautan:"
+            theme={theme}
+            templateId={templateId}
+          />
         </div>
       </div>
     );
@@ -1932,50 +1989,68 @@ function buildAdditionalBlockItem(
 
   return (
     <div>
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'baseline',
-          gap: '8px',
-          flexWrap: 'wrap',
-        }}
-      >
-        <div>
-          {cleanText(item.category) && (
+      <SplitHeaderRow
+        gap={12}
+        left={
+          <>
+            {cleanText(item.category) && (
+              <span
+                style={{
+                  fontSize: `${theme.smallSize - 0.5}px`,
+                  fontWeight: 700,
+                  textTransform: 'uppercase',
+                  color: theme.accent,
+                  marginRight: '6px',
+                }}
+              >
+                {cleanText(item.category)}
+              </span>
+            )}
+            <span style={{ fontWeight: 700, fontSize: `${theme.itemTitleSize}px`, color: '#0f172a' }}>
+              {cleanText(item.title)}
+            </span>
+            {cleanText(item.organizer) && (
+              <span style={{ color: '#475569', fontSize: `${theme.smallSize}px` }}>
+                {' · '}
+                {cleanText(item.organizer)}
+              </span>
+            )}
+          </>
+        }
+        right={
+          cleanText(item.period) ? (
             <span
               style={{
-                fontSize: `${theme.smallSize - 0.5}px`,
-                fontWeight: 700,
-                textTransform: 'uppercase',
-                color: theme.accent,
-                marginRight: '6px',
+                fontSize: `${theme.smallSize}px`,
+                fontWeight: 600,
+                color: '#64748b',
+                display: 'inline-block',
+                paddingTop: '1px',
               }}
             >
-              {cleanText(item.category)}
+              {cleanText(item.period)}
             </span>
-          )}
-          <span style={{ fontWeight: 700, fontSize: `${theme.itemTitleSize}px`, color: '#0f172a' }}>
-            {cleanText(item.title)}
-          </span>
-          {cleanText(item.organizer) && (
-            <span style={{ color: '#475569', fontSize: `${theme.smallSize}px` }}>
-              {' · '}
-              {cleanText(item.organizer)}
-            </span>
-          )}
-        </div>
-        {cleanText(item.period) && (
-          <span style={{ fontSize: `${theme.smallSize}px`, fontWeight: 600, color: '#64748b' }}>
-            {cleanText(item.period)}
-          </span>
-        )}
-      </div>
+          ) : undefined
+        }
+      />
       {cleanText(item.description) && (
-        <div style={{ marginTop: '2px', color: '#334155', fontSize: `${theme.bodySize}px` }}>
-          {cleanText(item.description)}
+        <div
+          style={{
+            marginTop: '2px',
+            color: '#334155',
+            fontSize: `${theme.bodySize}px`,
+            ...justifiedProseStyle(),
+          }}
+        >
+          <RichText text={cleanText(item.description)} />
         </div>
       )}
+      <RenderLinkList
+        rawLink={item.link}
+        prefix="Tautan:"
+        theme={theme}
+        templateId={templateId}
+      />
     </div>
   );
 }
@@ -2046,13 +2121,13 @@ export function buildSectionBlocks(
                       color: '#1e293b',
                       fontSize: `${theme.bodySize + 0.3}px`,
                       lineHeight: theme.lineHeight,
-                      overflowWrap: 'anywhere',
+                      ...justifiedProseStyle(compact),
                     }
                   : {
                       color: '#334155',
                       fontSize: `${theme.bodySize}px`,
                       lineHeight: theme.lineHeight,
-                      overflowWrap: 'anywhere',
+                      ...justifiedProseStyle(compact),
                     }
               }
             >
@@ -2072,13 +2147,13 @@ export function buildSectionBlocks(
                       color: '#1e293b',
                       fontSize: `${theme.bodySize + 0.3}px`,
                       lineHeight: theme.lineHeight,
-                      overflowWrap: 'anywhere',
+                      ...justifiedProseStyle(compact),
                     }
                   : {
                       color: '#334155',
                       fontSize: `${theme.bodySize}px`,
                       lineHeight: theme.lineHeight,
-                      overflowWrap: 'anywhere',
+                      ...justifiedProseStyle(compact),
                     }
               }
             >
@@ -2519,7 +2594,7 @@ export function renderBalancedTwoColTopHeader(
                 fontSize: `${theme.bodySize}px`,
                 color: '#334155',
                 lineHeight: theme.lineHeight,
-                overflowWrap: 'anywhere',
+                ...justifiedProseStyle(),
               }}
             >
               <RichText text={summary} />

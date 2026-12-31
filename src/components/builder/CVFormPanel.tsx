@@ -985,6 +985,14 @@ export const CVFormPanel: React.FC<CVFormPanelProps> = ({
                     </div>
                   </div>
                   <div>
+                    <label className={labelClass}>Tautan Referensi (Opsional)</label>
+                    <input
+                      {...register(`additionalExperience.${index}.link`)}
+                      placeholder="https://..."
+                      className={inputClass}
+                    />
+                  </div>
+                  <div>
                     <label className={labelClass}>Deskripsi Singkat</label>
                     <textarea
                       rows={2}

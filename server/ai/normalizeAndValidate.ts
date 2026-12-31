@@ -125,6 +125,7 @@ function sanitizeCVData(raw: Record<string, unknown>): CVData {
           organizer: safeString(rec.organizer),
           period: safeString(rec.period),
           description: safeString(rec.description),
+          link: safeString(rec.link),
         };
       })
       .filter((a) => a.title || a.organizer || a.description),

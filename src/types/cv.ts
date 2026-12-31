@@ -105,6 +105,7 @@ export interface AdditionalExperienceItem {
   organizer: string;
   period: string;
   description: string;
+  link?: string;
 }
 
 export interface CVData {
